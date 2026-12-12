@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Matriz Curricular Interativa — Engenharia Elétrica</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-subtle: #cbd5e1;
+      --card-border: #1e293b;
+
+      /* Núcleos da matriz */
+      --cat-basico: #ffff00;
+      --cat-prof: #00b050;
+      --cat-eletiva: #f8cbad;
+      --cat-atividade: #9dc3e6;
+
+      /* Graus de Pré-requisito (Laranja/Âmbar) */
+      --pre-1: #ea580c;
+      --pre-2: #f97316;
+      --pre-3: #fb923c;
+
+      /* Graus de Desbloqueio (Roxo/Violeta) */
+      --unl-1: #7c3aed;
+      --unl-2: #9333ea;
+      --unl-3: #c084fc;
+
+      /* Status Simulador */
+      --status-done: #475569;
+      --status-doing: #d97706;
+      --status-avail: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ================= HEADER DESKTOP ================= */
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      transition: background-color 0.2s ease;
+    }
+
+    .issue-banner {
+      background: #fff3cd;
+      border-bottom: 1px solid #ffc107;
+      padding: 8px 20px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #664d03;
+      z-index: 99;
+    }
+
+    .issue-banner a {
+      color: #0c63e4;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .issue-banner a:hover {
+      text-decoration: underline;
+    }
+
+    body.sim-mode .matrix-viewport {
+      background: #d6e4fa;
+      border-color: #8aa7d8;
+    }
+
+    .matrix-viewport {
+      transition: background-color 0.2s ease;
+    }
+
+    body {
+      transition: background-color 0.2s ease;
+    }
+
+    .mobile-topbar {
+      display: none;
+    }
+
+    .header-content {
+      max-width: 1540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .header-left {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      min-width: 0;
+      gap: 12px;
+    }
+
+    .mode-selector {
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .title-group p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .search-box {
+      padding: 6px 11px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      width: 220px;
+      flex: 0 0 220px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18);
+    }
+
+    .sim-report {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.68rem;
+    }
+
+    body.sim-mode .sim-report {
+      display: flex;
+    }
+
+    .sim-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .sim-stat span {
+      color: var(--text-muted);
+    }
+
+    .sim-stat strong {
+      color: #0f172a;
+      font-size: 0.76rem;
+    }
+
+    .sim-stat small {
+      font-size: 0.66rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .sim-progress {
+      width: 72px;
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+
+    .sim-progress > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: #10b981;
+      transition: width 0.2s ease;
+    }
+
+    .header-context,
+    .header-sim-actions {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .header-context {
+      align-self: flex-start;
+    }
+
+    .header-sim-actions {
+      display: none;
+    }
+
+    body.sim-mode .header-sim-actions {
+      display: flex;
+    }
+
+    .btn-reset {
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: #b91c1c;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #fee2e2;
+    }
+
+    .period-complete {
+      display: block;
+      padding: 6px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* ================= LEGENDA & FILTRO DE GRAU ================= */
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      font-size: 0.74rem;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px 12px;
+      min-width: 0;
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid #334155;
+      display: inline-block;
+    }
+
+    .line-sample {
+      width: 22px;
+      height: 0;
+      display: inline-block;
+    }
+
+    .depth-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .depth-filter > span {
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    body.sim-mode .explore-legend {
+      display: none;
+    }
+
+    .sim-legend {
+      display: none;
+    }
+
+    body.sim-mode .sim-legend {
+      display: flex;
+    }
+
+    .legend-items .sim-legend {
+      display: none;
+    }
+
+    body.sim-mode .legend-items .sim-legend {
+      display: inline-flex;
+    }
+
+    /* ================= ÁREA PRINCIPAL ================= */
+    .workspace {
+      display: flex;
+      flex: 1;
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      gap: 14px;
+      position: relative;
+    }
+
+    .matrix-viewport {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: auto;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .matrix-zoom-wrapper {
+      transform-origin: 0 0;
+      transition: transform 0.12s ease-out;
+      display: inline-block;
+      min-width: 100%;
+    }
+
+    .matrix-canvas {
+      position: relative;
+      padding: 16px 20px;
+      min-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* SVG OVERLAY */
+    .connectors-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+      overflow: visible;
+    }
+
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+
+    .edge-path {
+      fill: none;
+      stroke-linecap: round;
+      animation: dashFlow 1.1s linear infinite;
+    }
+
+    /* Pré-requisitos por grau */
+    .edge-pre-1 {
+      stroke: var(--pre-1);
+      stroke-width: 2.8;
+      stroke-dasharray: 9 4;
+      opacity: 0.96;
+      animation-duration: 0.85s;
+    }
+    .edge-pre-2 {
+      stroke: var(--pre-2);
+      stroke-width: 2.0;
+      stroke-dasharray: 5 5;
+      opacity: 0.72;
+      animation-duration: 1.3s;
+    }
+    .edge-pre-3 {
+      stroke: var(--pre-3);
+      stroke-width: 1.4;
+      stroke-dasharray: 2 5;
+      opacity: 0.48;
+      animation-duration: 1.8s;
+    }
+
+    /* Desbloqueios por grau */
+    .edge-unl-1 {
+      stroke: var(--unl-1);
+      stroke-width: 2.8;
+      stroke-dasharray: 9 4;
+      opacity: 0.96;
+      animation-duration: 0.85s;
+    }
+    .edge-unl-2 {
+      stroke: var(--unl-2);
+      stroke-width: 2.0;
+      stroke-dasharray: 5 5;
+      opacity: 0.72;
+      animation-duration: 1.3s;
+    }
+    .edge-unl-3 {
+      stroke: var(--unl-3);
+      stroke-width: 1.4;
+      stroke-dasharray: 2 5;
+      opacity: 0.48;
+      animation-duration: 1.8s;
+    }
+
+    /* LINHAS DE PERÍODO */
+    .period-row {
+      display: grid;
+      grid-template-columns: 36px repeat(8, minmax(122px, 1fr));
+      gap: 8px;
+      align-items: stretch;
+      position: relative;
+      z-index: 10;
+    }
+
+    .period-label {
+      background: #e2e8f0;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #1e293b;
+      user-select: none;
+    }
+
+    /* CARD DA DISCIPLINA */
+    .course-wrap {
+      position: relative;
+      min-width: 0;
+    }
+
+    .course-card {
+      background: #ffffff;
+      border: 1.5px solid var(--card-border);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.18s ease;
+      user-select: none;
+      min-height: 64px;
+      height: 100%;
+    }
+
+    .course-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+      z-index: 30;
+    }
+
+    .card-code {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 2px 4px;
+      border-bottom: 1px solid var(--card-border);
+      color: #000000;
+      letter-spacing: 0.02em;
+    }
+
+    .cat-basico .card-code { background: var(--cat-basico); }
+    .cat-prof .card-code { background: var(--cat-prof); }
+    .cat-eletiva .card-code { background: var(--cat-eletiva); }
+    .cat-atividade .card-code { background: var(--cat-atividade); }
+
+    .card-name {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 4px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      color: #0f172a;
+      border-bottom: 1px solid #94a3b8;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: stretch;
+      font-size: 0.6rem;
+      min-height: 16px;
+      background: #f8fafc;
+      border-radius: 0 0 4px 4px;
+    }
+
+    .card-prereq {
+      flex: 1;
+      padding: 1px 4px;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .card-credits {
+      display: flex;
+      border-left: 1px solid #94a3b8;
+    }
+
+    .card-credits span {
+      width: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .card-credits span:first-child {
+      border-right: 1px solid #cbd5e1;
+    }
+
+    /* ESTADOS DE DESTAQUE E GRAUS */
+    .matrix-canvas.has-focus .course-card {
+      opacity: 0.24;
+    }
+
+    .matrix-canvas.has-focus .course-card.is-selected {
+      opacity: 1;
+      outline: 3px solid #0f172a;
+      box-shadow: 0 0 0 5px rgba(15, 23, 42, 0.2);
+      transform: scale(1.03);
+      z-index: 40;
+    }
+
+    /* Pré-requisitos por grau */
+    .matrix-canvas.has-focus .course-card.dep-pre-1 {
+      opacity: 1;
+      outline: 3px solid var(--pre-1);
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.24);
+      z-index: 35;
+    }
+    .matrix-canvas.has-focus .course-card.dep-pre-2 {
+      opacity: 0.94;
+      outline: 2.2px dashed var(--pre-2);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16);
+      z-index: 32;
+    }
+    .matrix-canvas.has-focus .course-card.dep-pre-3 {
+      opacity: 0.80;
+      outline: 1.8px dotted var(--pre-3);
+      z-index: 30;
+    }
+
+    /* Desbloqueios por grau */
+    .matrix-canvas.has-focus .course-card.dep-unl-1 {
+      opacity: 1;
+      outline: 3px solid var(--unl-1);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.24);
+      z-index: 35;
+    }
+    .matrix-canvas.has-focus .course-card.dep-unl-2 {
+      opacity: 0.94;
+      outline: 2.2px dashed var(--unl-2);
+      box-shadow: 0 0 0 2px rgba(147, 51, 234, 0.16);
+      z-index: 32;
+    }
+    .matrix-canvas.has-focus .course-card.dep-unl-3 {
+      opacity: 0.80;
+      outline: 1.8px dotted var(--unl-3);
+      z-index: 30;
+    }
+
+    /* Badge de Grau no canto superior direito */
+    .deg-badge {
+      position: absolute;
+      top: -9px;
+      right: -7px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+      z-index: 45;
+      letter-spacing: -0.02em;
+    }
+    .deg-badge.pre-1 { background: var(--pre-1); }
+    .deg-badge.pre-2 { background: var(--pre-2); }
+    .deg-badge.pre-3 { background: #c2410c; }
+    .deg-badge.unl-1 { background: var(--unl-1); }
+    .deg-badge.unl-2 { background: var(--unl-2); }
+    .deg-badge.unl-3 { background: #6b21a8; }
+
+    /* Busca destacada */
+    .course-card.search-dim {
+      opacity: 0.18 !important;
+    }
+    .course-card.search-hit {
+      opacity: 1 !important;
+      outline: 3px solid #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+    }
+
+    /* ESTADOS DO SIMULADOR */
+    .course-card.sim-done {
+      background: #ffffff;
+    }
+    .course-card.sim-doing {
+      background: #fff6bf;
+      border-color: var(--status-doing);
+    }
+    .course-card.sim-doing .card-footer {
+      background: #fff0b3;
+    }
+    .course-card.sim-available {
+      background: #e4f8e9;
+      border-color: var(--status-avail);
+    }
+    .course-card.sim-available .card-footer {
+      background: #e4f8e9;
+    }
+    .course-card.sim-locked {
+      opacity: 0.35;
+    }
+    .course-card.sim-locked.search-hit {
+      opacity: 0.35 !important;
+    }
+    body.sim-mode .course-card.is-selected {
+      outline: 2px solid #334155;
+      outline-offset: 2px;
+    }
+    body.sim-mode .course-card:hover {
+      transform: none;
+    }
+
+    .sim-tag {
+      position: absolute;
+      top: -8px;
+      left: -6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 0.65rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      z-index: 42;
+    }
+    .sim-tag.done {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #64748b;
+    }
+    .sim-tag.doing { background: var(--status-doing); }
+    .sim-tag.avail {
+      background: var(--status-avail);
+      width: auto;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-size: 0.57rem;
+    }
+
+    /* ================= PAINEL FLUTUANTE ================= */
+    .side-panel {
+      width: min(360px, calc(100vw - 28px));
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 220;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .side-panel.is-open {
+      display: flex;
+    }
+
+    .mobile-sheet-close {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mobile-sheet-close button {
+      border: none;
+      background: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .panel-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      padding: 24px 10px;
+      line-height: 1.5;
+    }
+
+    .detail-header {
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .detail-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .detail-code {
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid #1e293b;
+    }
+
+    .detail-period {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .detail-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 4px;
+    }
+
+    .detail-meta {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .detail-summary {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+
+    .detail-ementa {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      text-decoration: none;
+    }
+
+    .detail-ementa:hover {
+      text-decoration: underline;
+    }
+
+    .board {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .view-tabs { display: flex; gap: 6px; }
+    .view-tabs button {
+      padding: 8px 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .view-tabs button.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+    .elective-view {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: auto;
+      padding: 16px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .elective-view[hidden] { display: none; }
+    .catalog-section { --theme: #e2e8f0; }
+    .catalog-section[data-theme="TELECOM"] { --theme: #c9c9ff; }
+    .catalog-section[data-theme="SEP"] { --theme: #7ff5f5; }
+    .catalog-section[data-theme="CONTROLE"] { --theme: #ff9955; }
+    .catalog-banner {
+      background: var(--theme);
+      border: 1.5px solid var(--card-border);
+      border-radius: 4px;
+      text-align: center;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+    .catalog-banner small {
+      display: block;
+      font-weight: 600;
+      font-size: 0.68rem;
+      text-transform: none;
+      color: #334155;
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 14px 12px;
+    }
+    .catalog-section .card-code { background: var(--theme); }
+    .catalog-card.in-slot { outline: 3px solid #16a34a; }
+    .catalog-card.is-selected { outline: 3px solid #0f172a; }
+    .slot-badge {
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .summary-empty { color: var(--text-muted); font-style: italic; }
+    .catalog-slots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.76rem; }
+    .catalog-slots button {
+      padding: 3px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .catalog-slots button.active { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .elective-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 10px 0;
+      font-size: 0.76rem;
+      color: #475569;
+    }
+    .elective-picker select {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      background: #fff;
+    }
+    .sim-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .sim-actions button {
+      padding: 7px 4px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-actions button.active-none { background: #334155; color: #fff; border-color: #334155; }
+    .sim-actions button.active-doing { background: var(--status-doing); color: #fff; border-color: var(--status-doing); }
+    .sim-actions button.active-done { background: var(--status-done); color: #fff; border-color: var(--status-done); }
+
+    .sim-card-actions {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    }
+
+    body.sim-mode .course-wrap.is-sim-active .sim-card-actions {
+      display: grid;
+    }
+
+    body.sim-mode .course-wrap.is-sim-active .course-card {
+      filter: grayscale(1);
+      opacity: 1 !important;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      body.sim-mode .period-row:hover,
+      body.sim-mode .period-row:focus-within {
+        z-index: 60;
+      }
+
+      body.sim-mode .course-wrap:hover,
+      body.sim-mode .course-wrap.is-sim-active:focus-within {
+        z-index: 60;
+        transform: scale(1.35);
+      }
+
+      body.sim-mode .course-wrap:hover .sim-card-actions {
+        display: grid;
+      }
+
+      body.sim-mode .course-wrap:hover .course-card {
+        filter: grayscale(1);
+        opacity: 1 !important;
+      }
+    }
+
+    .sim-card-actions button[data-quick-sim] {
+      min-width: 0;
+      border: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 0 4px;
+      color: #0f172a;
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      transition: background-color 0.14s ease;
+    }
+
+    .sim-card-actions button[data-quick-sim] + button[data-quick-sim] {
+      border-left: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .sim-card-actions button[data-quick-sim="none"] { background: rgba(100, 116, 139, 0.20); }
+    .sim-card-actions button[data-quick-sim="doing"] { background: rgba(251, 191, 36, 0.20); }
+    .sim-card-actions button[data-quick-sim="done"] { background: rgba(16, 185, 129, 0.20); }
+    .sim-card-actions button[data-quick-sim="none"]:hover { background: rgba(100, 116, 139, 0.38); }
+    .sim-card-actions button[data-quick-sim="doing"]:hover { background: rgba(251, 191, 36, 0.38); }
+    .sim-card-actions button[data-quick-sim="done"]:hover { background: rgba(16, 185, 129, 0.38); }
+
+    .sim-card-actions button[data-quick-sim]:focus-visible {
+      outline: 2px solid #0f172a;
+      outline-offset: -2px;
+    }
+
+    .sim-card-actions button[data-quick-sim] span {
+      background: rgba(255, 255, 255, 0.94);
+      padding: 2px 1px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+      white-space: nowrap;
+    }
+
+    .sim-card-actions button[data-quick-sim="none"] span { color: #334155; }
+    .sim-card-actions button[data-quick-sim="doing"] span { color: #92400e; }
+    .sim-card-actions button[data-quick-sim="done"] span { color: #047857; }
+    .sim-card-actions button[data-quick-sim][aria-pressed="true"] span {
+      box-shadow: 0 0 0 1px currentColor, 0 1px 3px rgba(15, 23, 42, 0.18);
+    }
+
+    .sim-card-details {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      border: 1px solid #cbd5e1;
+      border-radius: 50%;
+      width: 15px;
+      height: 15px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #475569;
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-quick-actions {
+      position: fixed;
+      z-index: 210;
+      display: flex;
+      gap: 4px;
+      padding: 5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+    }
+
+    .sim-quick-actions[hidden] {
+      display: none;
+    }
+
+    .sim-quick-actions button {
+      padding: 7px 6px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sim-quick-actions button.active-none { background: #334155; color: #fff; border-color: #334155; }
+    .sim-quick-actions button.active-doing { background: var(--status-doing); color: #fff; border-color: var(--status-doing); }
+    .sim-quick-actions button.active-done { background: var(--status-done); color: #fff; border-color: var(--status-done); }
+
+    .dep-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dep-group h4 {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .dep-tier {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .dep-tier-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .course-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+    }
+
+    .course-chip:hover {
+      border-color: #0f172a;
+      background: #f1f5f9;
+    }
+
+    /* ================= CONTROLES MOBILE ================= */
+    .mobile-zoom-bar {
+      display: none;
+    }
+
+    .mobile-sheet-backdrop {
+      display: none;
+    }
+
+    .mobile-info-btn {
+      display: none;
+    }
+
+    @media (max-width: 1100px) and (min-width: 901px) {
+      .header-tools {
+        flex-wrap: wrap;
+      }
+
+      .header-left {
+        flex: 1 1 100%;
+      }
+
+      .header-context {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app-header {
+        padding: 8px 12px;
+      }
+
+      .mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .mobile-brand {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .mobile-brand strong {
+        font-size: 0.92rem;
+        color: var(--text-main);
+      }
+
+      .mobile-brand span {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
+      .btn-toggle-header {
+        background: #0f172a;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 7px 11px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .header-content {
+        display: none;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #e2e8f0;
+      }
+
+      .app-header.expanded .header-content {
+        display: flex;
+      }
+
+      .title-group {
+        display: none;
+      }
+
+      .header-top,
+      .header-tools,
+      .header-left {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .header-top,
+      .header-tools,
+      .header-left,
+      .header-context,
+      .legend-bar {
+        width: 100%;
+      }
+
+      .mode-selector {
+        align-self: flex-start;
+        max-width: 100%;
+      }
+
+      .mode-selector button {
+        padding: 6px 8px;
+        font-size: 0.72rem;
+      }
+
+      .search-box {
+        width: 100%;
+        flex-basis: auto;
+      }
+
+      .legend-items {
+        gap: 8px 10px;
+      }
+
+      .header-context {
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .sim-report {
+        flex: 1 1 100%;
+        justify-content: space-between;
+      }
+
+      .sim-progress {
+        flex: 0 0 56px;
+      }
+
+      .header-sim-actions {
+        width: 100%;
+      }
+
+      .header-sim-actions .period-complete {
+        flex: 1;
+      }
+
+      .workspace {
+        padding: 8px;
+        flex-direction: column;
+      }
+
+      .matrix-viewport {
+        height: calc(100vh - 112px);
+        border-radius: 10px;
+        touch-action: pan-x pan-y;
+      }
+
+      .elective-view {
+        height: calc(100vh - 112px);
+        padding: 10px;
+      }
+
+      /* Painel flutuante vira gaveta inferior no mobile */
+      .side-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        max-height: 52vh;
+        border-radius: 16px 16px 0 0;
+        z-index: 220;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.22);
+      }
+
+      .mobile-info-btn:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        right: 14px;
+        bottom: 64px;
+        z-index: 190;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 50%;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 1.3rem;
+        font-weight: 700;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+      }
+
+      /* Barra flutuante de Zoom no Mobile */
+      .mobile-zoom-bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        position: fixed;
+        right: 12px;
+        bottom: 14px;
+        z-index: 180;
+        background: rgba(15, 23, 42, 0.92);
+        color: #ffffff;
+        padding: 5px 8px;
+        border-radius: 999px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(6px);
+      }
+
+      .mobile-zoom-bar button {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border: none;
+        border-radius: 999px;
+        padding: 5px 9px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .mobile-zoom-bar button:active {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .zoom-readout {
+        font-size: 0.72rem;
+        font-weight: 700;
+        min-width: 38px;
+        text-align: center;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <header class="app-header" id="appHeader">
+    <!-- Barra Compacta Mobile -->
+    <div class="mobile-topbar">
+      <div class="mobile-brand">
+        <strong>Matriz Eng. Elétrica</strong>
+        <span id="mobileSummary">Modo Exploração • 0h concluídas</span>
+      </div>
+      <button class="btn-toggle-header" id="btnToggleHeader" type="button">Filtros &amp; Modos ▾</button>
+    </div>
+
+    <!-- Conteúdo Completo Desktop / Expansível Mobile -->
+    <div class="header-content">
+      <div class="header-top">
+        <div class="title-group">
+          <h1>Matriz Curricular Interativa — Engenharia Elétrica</h1>
+          <p>Passe o mouse ou clique em qualquer disciplina para rastrear graus de dependência e simular sua integralização</p>
+        </div>
+
+        <div class="segmented mode-selector" role="group" aria-label="Modo de visualização">
+          <button type="button" id="btnModeExplore" class="active">🔍 Modo Exploração</button>
+          <button type="button" id="btnModeSim">🎓 Simulador de Integralização</button>
+        </div>
+      </div>
+
+      <div class="header-tools">
+        <div class="header-left">
+          <input type="search" id="searchInput" class="search-box" placeholder="Buscar código ou nome (ex: ELT563)" />
+
+          <div class="legend-bar">
+            <div class="legend-items">
+              <span class="leg-item"><i class="swatch" style="background:var(--cat-basico)"></i> Núcleo Básico</span>
+              <span class="leg-item"><i class="swatch" style="background:var(--cat-prof)"></i> Profissionalizante</span>
+              <span class="leg-item"><i class="swatch" style="background:var(--cat-eletiva)"></i> Eletiva</span>
+              <span class="leg-item"><i class="swatch" style="background:var(--cat-atividade)"></i> Atividades</span>
+              <span class="leg-item explore-legend">
+                <i class="line-sample" style="border-top:3px solid var(--pre-1)"></i> Pré-req 1º
+              </span>
+              <span class="leg-item explore-legend">
+                <i class="line-sample" style="border-top:2px dashed var(--pre-2)"></i> 2º
+              </span>
+              <span class="leg-item explore-legend">
+                <i class="line-sample" style="border-top:2px dotted var(--pre-3)"></i> 3º+
+              </span>
+              <span class="leg-item explore-legend">
+                <i class="line-sample" style="border-top:3px solid var(--unl-1)"></i> Desbloqueia 1º / 2º / 3º+
+              </span>
+              <span class="leg-item sim-legend"><i class="swatch" style="background:#fff;border-color:var(--status-done)"></i> Concluída</span>
+              <span class="leg-item sim-legend"><i class="swatch" style="background:#fff6bf;border-color:var(--status-doing)"></i> Cursando</span>
+              <span class="leg-item sim-legend"><i class="swatch" style="background:#e4f8e9;border-color:var(--status-avail)"></i> Liberada</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-context">
+          <div class="depth-filter explore-legend">
+            <span>Profundidade:</span>
+            <div class="segmented" id="depthSelector">
+              <button type="button" data-depth="1">Só 1º</button>
+              <button type="button" data-depth="2">Até 2º</button>
+              <button type="button" data-depth="99" class="active">Todos</button>
+            </div>
+          </div>
+
+          <div class="sim-report sim-legend" aria-label="Resumo de integralização">
+            <div class="sim-stat">
+              <span>Concluídas</span>
+              <strong><span id="statDoneCount">0</span><small> / <span id="statTotalCourses">0</span></small></strong>
+            </div>
+            <div class="sim-stat">
+              <span>Cursando</span>
+              <strong id="statDoingCount">0</strong>
+            </div>
+            <div class="sim-stat">
+              <span>Carga Horária</span>
+              <strong><span id="statHours">0h</span><small> / <span id="statTotalHours">0h</span></small></strong>
+            </div>
+            <div class="sim-stat" title="Eletivas e TCC na mesma área dão direito à habilitação">
+              <span>Habilitação</span>
+              <strong id="statTrack">—</strong>
+            </div>
+            <div class="sim-progress" role="progressbar" aria-label="Progresso da carga horária concluída" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+              <span id="simProgressBar"></span>
+            </div>
+          </div>
+
+          <div class="header-sim-actions sim-legend">
+            <select id="completeThroughPeriod" class="period-complete" aria-label="Marcar disciplinas como concluídas até o período" title="Marca como concluídas todas as disciplinas até o período escolhido">
+              <option value="">Marcar até período...</option>
+              <option value="1">Até 1º período</option>
+              <option value="2">Até 2º período</option>
+              <option value="3">Até 3º período</option>
+              <option value="4">Até 4º período</option>
+              <option value="5">Até 5º período</option>
+              <option value="6">Até 6º período</option>
+              <option value="7">Até 7º período</option>
+              <option value="8">Até 8º período</option>
+              <option value="9">Até 9º período</option>
+              <option value="10">Todos (10º período)</option>
+            </select>
+            <button type="button" class="btn-reset" id="btnResetSim" title="Limpar progresso do simulador">Limpar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="issue-banner" id="issueBanner">
+    <span>🚨 Encontrou um erro? <a href="https://github.com/deeltufop/matriz_curricular_ee/issues" target="_blank">Reporte aqui</a></span>
+  </div>
+
+  <main class="workspace">
+    <div class="board">
+    <div class="view-tabs" role="tablist" aria-label="Visão">
+      <button type="button" id="tabMatrix" role="tab" class="active" aria-selected="true">Matriz curricular</button>
+      <button type="button" id="tabElectives" role="tab" aria-selected="false">Eletivas</button>
+    </div>
+    <div class="matrix-viewport" id="matrixViewport">
+      <div class="matrix-zoom-wrapper" id="zoomWrapper">
+        <div class="matrix-canvas" id="matrixCanvas">
+          <svg class="connectors-svg" id="connectorsSvg">
+            <defs>
+              <marker id="arrow-pre-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#ea580c" />
+              </marker>
+              <marker id="arrow-pre-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f97316" />
+              </marker>
+              <marker id="arrow-pre-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fb923c" />
+              </marker>
+              <marker id="arrow-unl-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7c3aed" />
+              </marker>
+              <marker id="arrow-unl-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9333ea" />
+              </marker>
+              <marker id="arrow-unl-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#c084fc" />
+              </marker>
+            </defs>
+          </svg>
+          <!-- Linhas de período injetadas via JS -->
+        </div>
+      </div>
+    </div>
+
+    <div class="elective-view" id="electiveView" hidden></div>
+    </div>
+
+    <aside class="side-panel" id="sidePanel">
+      <div class="mobile-sheet-close">
+        <span>Detalhes da Disciplina</span>
+        <button type="button" id="btnCloseSheet">Fechar ✕</button>
+      </div>
+      <div id="sidePanelContent">
+        <div class="panel-empty">
+          <strong>Nenhuma disciplina fixada</strong><br /><br />
+          Passe o mouse sobre um card para pré-visualizar ou <strong>clique</strong> para fixar a árvore de pré-requisitos (1º, 2º e 3º+ graus) e desbloqueios.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="sim-quick-actions" id="simQuickActions" role="group" aria-label="Status da disciplina" hidden>
+    <button type="button" data-quick-sim="none">Pendente</button>
+    <button type="button" data-quick-sim="doing">▶ Cursando</button>
+    <button type="button" data-quick-sim="done">✓ Concluída</button>
+    <button type="button" id="btnSimDetails" aria-label="Detalhes da disciplina" title="Detalhes da disciplina">ℹ</button>
+  </div>
+
+  <button type="button" class="mobile-info-btn" id="btnMobileInfo" aria-label="Detalhes da disciplina" title="Detalhes da disciplina" hidden>ℹ</button>
+
+  <!-- Controles Flutuantes de Zoom (Mobile) -->
+  <div class="mobile-zoom-bar" id="mobileZoomBar">
+    <button type="button" id="btnZoomFit">Ajustar Tudo</button>
+    <button type="button" id="btnZoomOut">−</button>
+    <span class="zoom-readout" id="zoomReadout">100%</span>
+    <button type="button" id="btnZoomIn">+</button>
+    <button type="button" id="btnZoomReset">100%</button>
+  </div>
+
+  <script src="data/curriculo.js"></script>
+  <script>
+    // ================= DADOS DA MATRIZ CURRICULAR =================
+    // Os dados vêm de data/curriculo.js, gerado pela planilha (data_generator/extract.py).
+    const CURRICULUM_SOURCE = window.CURRICULUM_DATA;
+    if (!CURRICULUM_SOURCE) {
+      document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Não foi possível carregar <code>data/curriculo.js</code>. Gere o arquivo com <code>python data_generator/extract.py</code>.</p>';
+      throw new Error('data/curriculo.js não carregado');
+    }
+
+    const GROUP_TO_CAT = { basico: 'basico', prof: 'prof', eletiva: 'eletiva', atividade: 'atividade' };
+    const ACTIVITY_PERIOD = 0; // linha própria no fim da grade
+
+    // Cada vaga de eletiva na grade recebe uma disciplina escolhida pelo usuário.
+    const SLOT_DEFAULT_HOURS = 60;
+    const ELECTIVE_THEMES = CURRICULUM_SOURCE.themes || [];
+    const ELECTIVES = CURRICULUM_SOURCE.courses.filter(c => c.group === 'eletiva');
+    const electivesMap = Object.fromEntries(ELECTIVES.map(c => [c.code, c]));
+    const ELECTIVE_SLOTS = [
+      { period: 9, code: 'ELET-9A', name: 'ELETIVA I' },
+      { period: 9, code: 'ELET-9B', name: 'ELETIVA II' },
+      { period: 8, code: 'ELET-8A', name: 'ELETIVA III' },
+      { period: 8, code: 'ELET-8B', name: 'ELETIVA IV' },
+      { period: 7, code: 'ELET-7A', name: 'ELETIVA V' }
+    ];
+
+    const CURRICULUM = [
+      ...CURRICULUM_SOURCE.courses
+        .filter(c => c.group !== 'eletiva')
+        .map(c => ({
+          period: c.group === 'atividade' ? ACTIVITY_PERIOD : c.period,
+          code: c.code,
+          name: c.shortName,
+          fullName: c.name,
+          cat: GROUP_TO_CAT[c.group],
+          t: c.theoryClasses,
+          p: c.practiceClasses,
+          hours: c.hours,
+          prereqText: c.prereqText,
+          prereqs: c.prereqs,
+          minHours: c.minHours || 0,
+          summary: c.summary,
+          syllabusUrl: c.syllabusUrl
+        })),
+      ...ELECTIVE_SLOTS.map(slot => ({ ...slot, baseName: slot.name, slot: true, cat: 'eletiva' }))
+    ];
+    CURRICULUM.forEach(c => { if (!c.slot) c.shownCode = c.code; });
+
+    // Eletivas do catálogo: fora da matriz, mas com detalhes e árvore de pré-requisitos
+    const OBLIGATORY_CODES = new Set(CURRICULUM.filter(c => !c.slot).map(c => c.code));
+    const ELECTIVE_COURSES = ELECTIVES.map(e => ({
+      code: e.code,
+      shownCode: e.code,
+      name: e.shortName,
+      fullName: e.name,
+      cat: 'eletiva',
+      isElective: true,
+      theme: e.theme,
+      period: null,
+      t: e.theoryClasses,
+      p: e.practiceClasses,
+      hours: e.hours,
+      prereqText: e.prereqText,
+      prereqs: e.prereqs.filter(p => OBLIGATORY_CODES.has(p)),
+      minHours: e.minHours || 0,
+      summary: e.summary,
+      syllabusUrl: e.syllabusUrl
+    }));
+
+    // Escolhas de eletivas: { 'ELET-9A': 'ELT119', ... }
+    let electiveChoices = {};
+    try {
+      electiveChoices = JSON.parse(localStorage.getItem('ee_matrix_electives_v1')) || {};
+    } catch (e) {
+      electiveChoices = {};
+    }
+
+    function saveElectiveChoices() {
+      try {
+        localStorage.setItem('ee_matrix_electives_v1', JSON.stringify(electiveChoices));
+        localStorage.setItem('ee_matrix_tcc_theme_v1', tccTheme);
+      } catch (e) {}
+    }
+
+    // Habilitação: todas as vagas de eletiva e o TCC na mesma área
+    const TCC_CODE = 'ATV600';
+    let tccTheme = '';
+    try {
+      tccTheme = localStorage.getItem('ee_matrix_tcc_theme_v1') || '';
+    } catch (e) {}
+    if (!ELECTIVE_THEMES.some(t => t.id === tccTheme)) tccTheme = '';
+
+    function themeShortName(theme) {
+      return theme.id === 'SEP' ? 'SEP' : theme.id.charAt(0) + theme.id.slice(1).toLowerCase();
+    }
+
+    function getTrackStatus() {
+      const slots = CURRICULUM.filter(c => c.slot);
+      const counts = {};
+      slots.forEach(s => { if (s.theme) counts[s.theme] = (counts[s.theme] || 0) + 1; });
+      const best = ELECTIVE_THEMES.reduce((a, t) => (counts[t.id] || 0) > (counts[a.id] || 0) ? t : a, ELECTIVE_THEMES[0]);
+      const done = best && counts[best.id] === slots.length && tccTheme === best.id;
+      return { slots: slots.length, counts, best, done };
+    }
+
+    const coursesMap = {};
+    const unlocksMap = {};
+    let totalCurriculumHours = 0;
+    const totalCourses = CURRICULUM.length;
+
+    // Preenche a vaga com a eletiva escolhida (ou com o espaço reservado)
+    function applySlotChoice(slot) {
+      const chosen = electivesMap[electiveChoices[slot.code]];
+      slot.shownCode = chosen ? chosen.code : 'ELETIVA';
+      slot.name = chosen ? chosen.shortName : slot.baseName;
+      slot.fullName = chosen ? chosen.name : 'Disciplina eletiva';
+      slot.t = chosen ? chosen.theoryClasses : null;
+      slot.p = chosen ? chosen.practiceClasses : null;
+      slot.hours = chosen ? chosen.hours : SLOT_DEFAULT_HOURS;
+      slot.prereqText = chosen ? chosen.prereqText : '';
+      slot.prereqs = chosen ? chosen.prereqs.filter(p => OBLIGATORY_CODES.has(p)) : [];
+      slot.minHours = chosen ? chosen.minHours || 0 : 0;
+      slot.summary = chosen ? chosen.summary : 'Escolha uma eletiva para esta vaga no painel de detalhes.';
+      slot.syllabusUrl = chosen ? chosen.syllabusUrl : '';
+      slot.theme = chosen ? chosen.theme : '';
+    }
+
+    // Mapas rápidos, refeitos sempre que uma eletiva muda
+    function rebuildMaps() {
+      CURRICULUM.forEach(c => {
+        coursesMap[c.code] = c;
+        unlocksMap[c.code] = [];
+      });
+      ELECTIVE_COURSES.forEach(c => {
+        coursesMap[c.code] = c;
+        unlocksMap[c.code] = [];
+      });
+      CURRICULUM.filter(c => c.slot).forEach(applySlotChoice);
+      CURRICULUM.forEach(c => {
+        c.prereqs.forEach(p => {
+          if (unlocksMap[p]) unlocksMap[p].push(c.code);
+        });
+      });
+      totalCurriculumHours = CURRICULUM.reduce((total, course) => total + course.hours, 0);
+    }
+
+    function getCourseSummary(course) {
+      return course.summary || '';
+    }
+
+    function getSyllabusUrl(course) {
+      return course.syllabusUrl || '';
+    }
+
+    Object.keys(electiveChoices).forEach(slot => {
+      if (!electivesMap[electiveChoices[slot]]) delete electiveChoices[slot];
+    });
+    rebuildMaps();
+
+    // ================= ESTADO DA APLICAÇÃO =================
+    let mode = 'explore'; // 'explore' | 'sim'
+    let lockedCourse = null;
+    let hoveredCourse = null;
+    let maxDepth = 99; // 1, 2 ou 99 (Todos)
+    let searchTerm = '';
+    let zoomScale = 1;
+    let showSimDetails = false;
+
+    // Status do simulador: 'done' | 'doing'
+    let simState = {};
+    try {
+      const saved = localStorage.getItem('ee_matrix_sim_v2');
+      if (saved) simState = JSON.parse(saved);
+    } catch (e) {
+      simState = {};
+    }
+
+    function saveSimState() {
+      try {
+        localStorage.setItem('ee_matrix_sim_v2', JSON.stringify(simState));
+      } catch (e) {}
+    }
+
+    // ================= CÁLCULO DE GRAUS DE DEPENDÊNCIA (BFS) =================
+    function getDependencyLevels(startCode, direction) {
+      const levels = new Map();
+      const edges = []; // { from, to, degree }
+      const queue = [{ code: startCode, level: 0 }];
+
+      while (queue.length > 0) {
+        const { code, level } = queue.shift();
+        if (level >= maxDepth) continue;
+
+        const neighbors = direction === 'pre'
+          ? (coursesMap[code]?.prereqs || [])
+          : (unlocksMap[code] || []);
+
+        for (const next of neighbors) {
+          const nextLevel = level + 1;
+          if (!levels.has(next) || nextLevel < levels.get(next)) {
+            levels.set(next, nextLevel);
+            queue.push({ code: next, level: nextLevel });
+          }
+          // Aresta sempre aponta do pré-requisito -> disciplina dependente
+          if (direction === 'pre') {
+            edges.push({ from: next, to: code, degree: nextLevel });
+          } else {
+            edges.push({ from: code, to: next, degree: nextLevel });
+          }
+        }
+      }
+
+      // Deduplica arestas mantendo o menor grau
+      const edgeMap = new Map();
+      for (const e of edges) {
+        const key = `${e.from}->${e.to}`;
+        if (!edgeMap.has(key) || e.degree < edgeMap.get(key).degree) {
+          edgeMap.set(key, e);
+        }
+      }
+
+      return { levels, edges: Array.from(edgeMap.values()) };
+    }
+
+    // ================= CÁLCULO DO SIMULADOR =================
+    function getCompletedHours() {
+      let total = 0;
+      for (const [code, status] of Object.entries(simState)) {
+        if (status === 'done' && coursesMap[code]) {
+          total += coursesMap[code].hours;
+        }
+      }
+      return total;
+    }
+
+    function isCourseAvailable(course) {
+      if (simState[course.code] === 'done' || simState[course.code] === 'doing') return false;
+      const prereqsOk = course.prereqs.every(p => simState[p] === 'done');
+      const hoursOk = !course.minHours || getCompletedHours() >= course.minHours;
+      return prereqsOk && hoursOk;
+    }
+
+    // ================= RENDERIZAÇÃO DA GRADE =================
+    const matrixCanvas = document.getElementById('matrixCanvas');
+    const connectorsSvg = document.getElementById('connectorsSvg');
+    const simQuickActions = document.getElementById('simQuickActions');
+    const cardElements = {};
+
+    function buildMatrix() {
+      // Remove linhas antigas preservando o SVG
+      Array.from(matrixCanvas.querySelectorAll('.period-row')).forEach(el => el.remove());
+
+      for (let p = 10; p >= ACTIVITY_PERIOD; p--) {
+        const row = document.createElement('div');
+        row.className = 'period-row';
+
+        const pLabel = document.createElement('div');
+        pLabel.className = 'period-label';
+        pLabel.textContent = p === ACTIVITY_PERIOD ? 'ATV' : p;
+        row.appendChild(pLabel);
+
+        const coursesInPeriod = CURRICULUM.filter(c => c.period === p);
+        coursesInPeriod.forEach(course => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'course-wrap';
+          const card = document.createElement('div');
+          card.className = `course-card cat-${course.cat}`;
+          card.dataset.code = course.code;
+          card.tabIndex = 0;
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', `${course.code}: ${course.fullName}`);
+
+          const displayCode = course.shownCode;
+          const displayName = course.slot && !electiveChoices[course.code] ? '' : course.name;
+          const tText = course.t == null ? '' : course.t;
+          const pText = course.p == null ? '' : course.p;
+
+          card.innerHTML = `
+            <div class="card-code">${displayCode}</div>
+            <div class="card-name">${displayName}</div>
+            <div class="card-footer">
+              <div class="card-prereq" title="${course.prereqText}">${course.prereqText}</div>
+              <div class="card-credits"><span>${tText}</span><span>${pText}</span></div>
+            </div>
+          `;
+
+          card.addEventListener('mouseenter', () => {
+            if (mode === 'explore' && window.innerWidth > 900 && !lockedCourse) {
+              hoveredCourse = course.code;
+              updateVisualState();
+            }
+          });
+
+          card.addEventListener('mouseleave', () => {
+            if (mode === 'explore' && window.innerWidth > 900 && !lockedCourse) {
+              hoveredCourse = null;
+              updateVisualState();
+            }
+          });
+
+          card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleCardClick(course.code);
+          });
+
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleCardClick(course.code);
+              if (mode === 'sim' && lockedCourse) {
+                const actions = zoomScale < 0.7 ? simQuickActions : wrapper;
+                actions.querySelector('[data-quick-sim]').focus();
+                positionSimCard(wrapper);
+              }
+            }
+          });
+
+          const actions = document.createElement('div');
+          actions.className = 'sim-card-actions';
+          actions.id = `sim-actions-${course.code}`;
+          actions.setAttribute('role', 'group');
+          actions.setAttribute('aria-label', `Status de ${course.code}: ${course.fullName}`);
+          actions.innerHTML = `
+            <button type="button" data-quick-sim="none"><span>Pendente</span></button>
+            <button type="button" data-quick-sim="doing"><span>Cursando</span></button>
+            <button type="button" data-quick-sim="done"><span>Concluída</span></button>
+            <button type="button" class="sim-card-details" aria-label="Detalhes de ${course.code}" title="Detalhes da disciplina">ℹ</button>
+          `;
+          actions.querySelectorAll('[data-quick-sim]').forEach(button => {
+            button.addEventListener('click', (e) => {
+              e.stopPropagation();
+              setCourseStatus(course.code, button.dataset.quickSim, button);
+            });
+          });
+          actions.querySelector('.sim-card-details').addEventListener('click', (e) => {
+            e.stopPropagation();
+            lockedCourse = course.code;
+            showSimDetails = true;
+            updateVisualState();
+          });
+
+          wrapper.appendChild(card);
+          wrapper.appendChild(actions);
+          wrapper.addEventListener('mouseenter', () => positionSimCard(wrapper));
+          row.appendChild(wrapper);
+          cardElements[course.code] = card;
+        });
+
+        matrixCanvas.appendChild(row);
+      }
+    }
+
+    function handleCardClick(code) {
+      lockedCourse = lockedCourse === code ? null : code;
+      showSimDetails = false;
+
+      if (lockedCourse && isMobileLayout()) collapseMobileHeader();
+
+      updateVisualState();
+    }
+
+    function isMobileLayout() {
+      return window.innerWidth <= 900;
+    }
+
+    function collapseMobileHeader() {
+      document.getElementById('appHeader').classList.remove('expanded');
+      document.getElementById('btnToggleHeader').textContent = 'Filtros & Modos ▾';
+    }
+
+    // Clique fora limpa seleção travada no desktop
+    matrixCanvas.addEventListener('click', () => {
+      if (lockedCourse) {
+        lockedCourse = null;
+        showSimDetails = false;
+        updateVisualState();
+      }
+    });
+
+    // ================= ATUALIZAÇÃO VISUAL (CARDS + SVG + STATS) =================
+    function updateVisualState() {
+      const isElectiveView = currentView === 'electives';
+      const activeCode = lockedCourse || (mode === 'explore' && !isElectiveView ? hoveredCourse : null);
+      const completedHours = getCompletedHours();
+      let doneCount = 0;
+      let doingCount = 0;
+
+      // Calcula níveis se houver disciplina em foco
+      let preData = { levels: new Map(), edges: [] };
+      let unlData = { levels: new Map(), edges: [] };
+      if (activeCode && (mode === 'explore' || isElectiveView)) {
+        preData = getDependencyLevels(activeCode, 'pre');
+        unlData = getDependencyLevels(activeCode, 'unl');
+      }
+      if (activeCode && mode === 'explore' && !isElectiveView) {
+        matrixCanvas.classList.add('has-focus');
+      } else {
+        matrixCanvas.classList.remove('has-focus');
+      }
+
+      electiveView.querySelectorAll('[data-elective]').forEach(card => {
+        card.classList.toggle('is-selected', card.dataset.elective === activeCode);
+      });
+
+      const query = searchTerm.trim().toLowerCase();
+
+      CURRICULUM.forEach(course => {
+        const card = cardElements[course.code];
+        if (!card) return;
+
+        // Limpa classes dinâmicas
+        card.classList.remove(
+          'is-selected',
+          'dep-pre-1', 'dep-pre-2', 'dep-pre-3',
+          'dep-unl-1', 'dep-unl-2', 'dep-unl-3',
+          'sim-done', 'sim-doing', 'sim-available', 'sim-locked',
+          'search-hit', 'search-dim'
+        );
+        card.querySelectorAll('.deg-badge, .sim-tag').forEach(b => b.remove());
+
+        // Busca textual
+        if (query) {
+          const match = course.code.toLowerCase().includes(query)
+            || course.name.toLowerCase().includes(query)
+            || course.fullName.toLowerCase().includes(query);
+          card.classList.add(match ? 'search-hit' : 'search-dim');
+        }
+
+        // Estado do Simulador
+        const status = simState[course.code];
+        const avail = isCourseAvailable(course);
+        const wrapper = card.parentElement;
+        wrapper.classList.toggle('is-sim-active', mode === 'sim' && course.code === lockedCourse);
+        card.setAttribute('aria-expanded', String(mode === 'sim' && course.code === lockedCourse));
+        if (mode === 'sim') card.setAttribute('aria-controls', `sim-actions-${course.code}`);
+        else card.removeAttribute('aria-controls');
+        wrapper.querySelectorAll('[data-quick-sim]').forEach(button => {
+          button.setAttribute('aria-pressed', String(button.dataset.quickSim === (status || 'none')));
+        });
+        if (status === 'done') doneCount++;
+        if (status === 'doing') doingCount++;
+
+        if (mode === 'sim') {
+          if (status === 'done') {
+            card.classList.add('sim-done');
+            addSimTag(card, 'done', '✓');
+          } else if (status === 'doing') {
+            card.classList.add('sim-doing');
+            addSimTag(card, 'doing', '▶');
+          } else if (avail) {
+            card.classList.add('sim-available');
+            addSimTag(card, 'avail', 'LIB');
+          } else {
+            card.classList.add('sim-locked');
+          }
+        }
+
+        // Destaque de Dependência por Grau
+        if (activeCode && mode === 'explore') {
+          if (course.code === activeCode) {
+            card.classList.add('is-selected');
+          } else if (preData.levels.has(course.code)) {
+            const deg = preData.levels.get(course.code);
+            const tier = deg === 1 ? 1 : deg === 2 ? 2 : 3;
+            card.classList.add(`dep-pre-${tier}`);
+            addDegBadge(card, `pre-${tier}`, `${deg}º`);
+          } else if (unlData.levels.has(course.code)) {
+            const deg = unlData.levels.get(course.code);
+            const tier = deg === 1 ? 1 : deg === 2 ? 2 : 3;
+            card.classList.add(`dep-unl-${tier}`);
+            addDegBadge(card, `unl-${tier}`, `${deg}º`);
+          }
+        } else if (course.code === activeCode) {
+          card.classList.add('is-selected');
+        }
+      });
+
+      // Atualiza contadores
+      document.getElementById('statDoneCount').textContent = doneCount;
+      document.getElementById('statTotalCourses').textContent = totalCourses;
+      document.getElementById('statDoingCount').textContent = doingCount;
+      document.getElementById('statHours').textContent = `${completedHours}h`;
+      document.getElementById('statTotalHours').textContent = `${totalCurriculumHours}h`;
+      renderTrackStat();
+      const progressPercent = totalCurriculumHours > 0
+        ? Math.min(100, (completedHours / totalCurriculumHours) * 100)
+        : 0;
+      const progressBar = document.getElementById('simProgressBar');
+      progressBar.style.width = `${progressPercent}%`;
+      const progress = progressBar.parentElement;
+      progress.setAttribute('aria-valuemax', totalCurriculumHours);
+      progress.setAttribute('aria-valuenow', completedHours);
+      progress.setAttribute('aria-valuetext', `${progressPercent.toFixed(1)}% da carga horária concluída`);
+      document.getElementById('mobileSummary').textContent =
+        `${mode === 'explore' ? 'Exploração' : 'Simulador'} • ${completedHours}h (${doneCount} mat.)`;
+
+      drawConnectors(mode === 'explore' && !isElectiveView ? activeCode : null, preData.edges, unlData.edges);
+      renderSimQuickActions(mode === 'sim' && !isElectiveView ? activeCode : null);
+      renderSidePanel(activeCode, preData.levels, unlData.levels);
+    }
+
+    function renderTrackStat() {
+      const el = document.getElementById('statTrack');
+      const t = getTrackStatus();
+      const chosen = t.best ? t.counts[t.best.id] || 0 : 0;
+      const tccOk = t.best && tccTheme === t.best.id;
+      if (t.done) {
+        el.textContent = `✓ ${themeShortName(t.best)}`;
+        el.title = 'Eletivas e TCC na mesma área: habilitação garantida';
+      } else if (!chosen && !tccTheme) {
+        el.textContent = '—';
+        el.title = 'Escolha as eletivas e a área do TCC nos detalhes de cada vaga';
+      } else {
+        el.textContent = `${themeShortName(t.best)} ${chosen}/${t.slots}${tccOk ? ' • TCC ✓' : ' • TCC ?'}`;
+        el.title = 'Faltam eletivas da mesma área e/ou TCC na mesma área';
+      }
+    }
+
+    function addDegBadge(card, cls, text) {
+      const badge = document.createElement('span');
+      badge.className = `deg-badge ${cls}`;
+      badge.textContent = text;
+      card.appendChild(badge);
+    }
+
+    function addSimTag(card, cls, symbol) {
+      const tag = document.createElement('span');
+      tag.className = `sim-tag ${cls}`;
+      tag.textContent = symbol;
+      tag.title = cls === 'avail' ? 'Liberada' : cls === 'doing' ? 'Cursando' : 'Concluída';
+      card.appendChild(tag);
+    }
+
+    function positionSimCard(wrapper) {
+      if (mode !== 'sim' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      wrapper.style.transformOrigin = 'center center';
+      const rect = wrapper.getBoundingClientRect();
+      const viewport = matrixViewport.getBoundingClientRect();
+      const headerBottom = document.getElementById('appHeader').getBoundingClientRect().bottom;
+      const left = Math.max(0, viewport.left);
+      const right = Math.min(window.innerWidth, viewport.right);
+      const top = Math.max(0, viewport.top, headerBottom);
+      const bottom = Math.min(window.innerHeight, viewport.bottom);
+      const x = rect.left < left ? 'left' : rect.right > right ? 'right' : 'center';
+      const y = rect.top < top ? 'top' : rect.bottom > bottom ? 'bottom' : 'center';
+      wrapper.style.transformOrigin = `${x} ${y}`;
+    }
+
+    function renderSimQuickActions(code) {
+      simQuickActions.hidden = !code || zoomScale >= 0.7;
+      if (simQuickActions.hidden) return;
+
+      const status = simState[code] || 'none';
+      simQuickActions.setAttribute('aria-label', `Status de ${code}: ${coursesMap[code].fullName}`);
+      simQuickActions.querySelectorAll('[data-quick-sim]').forEach(button => {
+        const selected = button.dataset.quickSim === status;
+        button.className = selected ? `active-${status}` : '';
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      positionSimQuickActions();
+    }
+
+    function positionSimQuickActions() {
+      if (simQuickActions.hidden || !lockedCourse) return;
+      const card = cardElements[lockedCourse];
+      const cardRect = card.getBoundingClientRect();
+      const viewportRect = matrixViewport.getBoundingClientRect();
+      const left = Math.max(0, viewportRect.left);
+      const right = Math.min(window.innerWidth, viewportRect.right);
+      const top = Math.max(0, viewportRect.top);
+      const bottom = Math.min(window.innerHeight, viewportRect.bottom);
+      const visible = cardRect.right > left && cardRect.left < right &&
+        cardRect.bottom > top && cardRect.top < bottom;
+      simQuickActions.style.visibility = visible ? 'visible' : 'hidden';
+      if (!visible) return;
+
+      const width = simQuickActions.offsetWidth;
+      const height = simQuickActions.offsetHeight;
+      const x = Math.max(left, Math.min(cardRect.left, right - width));
+      const above = cardRect.top - height - 6;
+      const y = above >= top ? above : Math.min(cardRect.bottom + 6, bottom - height);
+      simQuickActions.style.left = `${x}px`;
+      simQuickActions.style.top = `${Math.max(top, y)}px`;
+    }
+
+    function setCourseStatus(code, status, button) {
+      if (status === 'none') delete simState[code];
+      else simState[code] = status;
+      lockedCourse = null;
+      showSimDetails = false;
+      saveSimState();
+      if (document.activeElement === button) cardElements[code].focus();
+      updateVisualState();
+    }
+
+    simQuickActions.querySelectorAll('[data-quick-sim]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (!lockedCourse) return;
+        setCourseStatus(lockedCourse, button.dataset.quickSim, button);
+      });
+    });
+
+    document.getElementById('btnSimDetails').addEventListener('click', () => {
+      showSimDetails = true;
+      updateVisualState();
+    });
+
+    // ================= DESENHO DAS SETAS SVG POR GRAU =================
+    function drawConnectors(activeCode, preEdges, unlEdges) {
+      // Remove paths antigos mantendo <defs>
+      Array.from(connectorsSvg.querySelectorAll('path.edge-path')).forEach(p => p.remove());
+      if (!activeCode) return;
+
+      const allEdges = [
+        ...preEdges.map(e => ({ ...e, kind: 'pre' })),
+        ...unlEdges.map(e => ({ ...e, kind: 'unl' }))
+      ];
+
+      // Posição em coordenadas do canvas, independente do zoom e de transições em andamento
+      const layoutBox = (el) => {
+        let left = 0;
+        let top = 0;
+        for (let node = el; node && node !== matrixCanvas; node = node.offsetParent) {
+          left += node.offsetLeft;
+          top += node.offsetTop;
+        }
+        return { left, top, width: el.offsetWidth, height: el.offsetHeight };
+      };
+
+      // Ordena para que arestas de 1º grau fiquem por cima das de 2º e 3º+
+      allEdges.sort((a, b) => b.degree - a.degree);
+
+      allEdges.forEach(edge => {
+        const fromEl = cardElements[edge.from];
+        const toEl = cardElements[edge.to];
+        if (!fromEl || !toEl) return;
+
+        const r1 = layoutBox(fromEl);
+        const r2 = layoutBox(toEl);
+
+        const x1 = r1.left + r1.width / 2;
+        const y1 = r1.top;
+        const x2 = r2.left + r2.width / 2;
+        const y2 = r2.top + r2.height;
+
+        const dy = Math.abs(y2 - y1);
+        const curveOffset = Math.max(26, dy * 0.42);
+        const d = `M ${x1} ${y1} C ${x1} ${y1 - curveOffset}, ${x2} ${y2 + curveOffset}, ${x2} ${y2}`;
+
+        const tier = edge.degree === 1 ? 1 : edge.degree === 2 ? 2 : 3;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('class', `edge-path edge-${edge.kind}-${tier}`);
+        path.setAttribute('marker-end', `url(#arrow-${edge.kind}-${tier})`);
+        connectorsSvg.appendChild(path);
+      });
+    }
+
+    // ================= PAINEL DE DETALHES =================
+    function renderTccPicker() {
+      const options = ELECTIVE_THEMES.map(t =>
+        `<option value="${t.id}"${tccTheme === t.id ? ' selected' : ''}>${t.label}</option>`
+      ).join('');
+      return `
+        <div class="elective-picker">
+          <label for="tccThemeSelect">Área do TCC (habilitação)</label>
+          <select id="tccThemeSelect">
+            <option value="">— Escolher área —</option>
+            ${options}
+          </select>
+        </div>
+      `;
+    }
+
+    function renderElectivePicker(slot) {
+      const usedElsewhere = new Set(
+        Object.entries(electiveChoices).filter(([s]) => s !== slot.code).map(([, code]) => code)
+      );
+      const groups = ELECTIVE_THEMES.map(theme => {
+        const options = ELECTIVES
+          .filter(e => e.theme === theme.id)
+          .map(e => {
+            const used = usedElsewhere.has(e.code);
+            const selected = electiveChoices[slot.code] === e.code ? ' selected' : '';
+            return `<option value="${e.code}"${selected}${used ? ' disabled' : ''}>${e.code} — ${e.shortName}${used ? ' (já escolhida)' : ''}</option>`;
+          }).join('');
+        return `<optgroup label="${theme.label}">${options}</optgroup>`;
+      }).join('');
+      return `
+        <div class="elective-picker">
+          <label for="electiveSelect">Eletiva desta vaga</label>
+          <select id="electiveSelect">
+            <option value="">— Escolher eletiva —</option>
+            ${groups}
+          </select>
+        </div>
+      `;
+    }
+    function renderSidePanel(activeCode, preLevels, unlLevels) {
+      const container = document.getElementById('sidePanelContent');
+      const panelOpen = Boolean(activeCode) && (showSimDetails || (mode === 'explore' && !isMobileLayout()));
+      document.getElementById('sidePanel').classList.toggle('is-open', panelOpen);
+      document.getElementById('btnMobileInfo').hidden =
+        !(mode === 'explore' && isMobileLayout() && lockedCourse && !showSimDetails);
+      if (activeCode && !panelOpen) return;
+      if (!activeCode || !coursesMap[activeCode]) {
+        container.innerHTML = `
+          <div class="panel-empty">
+            <strong>Nenhuma disciplina selecionada</strong><br /><br />
+            Clique em qualquer card da grade para inspecionar seus pré-requisitos separados por <strong>1º, 2º e 3º+ graus</strong> e as matérias que ela desbloqueia.
+          </div>
+        `;
+        return;
+      }
+
+      const c = coursesMap[activeCode];
+      const rich = mode === 'explore' || c.isElective;
+      const hours = c.hours;
+      const status = simState[c.code] || 'none';
+      const catColor = `var(--cat-${c.cat})`;
+
+      const groupByDegree = (map) => {
+        const groups = { 1: [], 2: [], 3: [] };
+        map.forEach((deg, code) => {
+          const tier = deg === 1 ? 1 : deg === 2 ? 2 : 3;
+          groups[tier].push({ code, deg });
+        });
+        return groups;
+      };
+
+      const preGroups = groupByDegree(preLevels);
+      const unlGroups = groupByDegree(unlLevels);
+
+      const renderTierHtml = (items, label, color) => {
+        if (!items.length) return '';
+        const chips = items.map(it =>
+          `<button type="button" class="course-chip" data-jump="${it.code}">${it.code} (${it.deg}º)</button>`
+        ).join('');
+        return `
+          <div class="dep-tier">
+            <div class="dep-tier-title" style="color:${color}">● ${label} (${items.length})</div>
+            <div class="chip-list">${chips}</div>
+          </div>
+        `;
+      };
+
+      container.innerHTML = `
+        <div class="detail-header">
+          <div class="detail-badge-row">
+            <span class="detail-code" style="background:${catColor}">${c.shownCode}</span>
+            <span class="detail-period">${c.isElective ? `Eletiva · ${themeShortName({ id: c.theme })}` : c.period ? `${c.period}º Período` : 'Atividade'}</span>
+          </div>
+          <div class="detail-title">${c.fullName}</div>
+          <div class="detail-meta">
+            ${c.t != null && c.p != null ? `<span>Créditos: ${c.t}T + ${c.p}P</span>` : ''}
+            <span>Carga: ${hours}h</span>
+            ${c.minHours ? `<span>Req: ${c.minHours}h</span>` : ''}
+          </div>
+          ${rich && c.shownCode !== 'ELETIVA' ? summaryHtml(getCourseSummary(c)) : rich && getCourseSummary(c) ? `<p class="detail-summary">${getCourseSummary(c)}</p>` : ''}
+          ${rich && getSyllabusUrl(c) ? `<a class="detail-ementa" href="${getSyllabusUrl(c)}" target="_blank" rel="noopener noreferrer">Ver ementa ↗</a>` : ''}
+        </div>
+
+        ${c.slot ? renderElectivePicker(c) : ''}
+        ${c.code === TCC_CODE ? renderTccPicker() : ''}
+        ${c.isElective ? renderElectivePlacement(c) : ''}
+
+        ${mode === 'sim' && !c.isElective ? `<div class="sim-actions">
+          <button type="button" data-set-sim="none" class="${status === 'none' ? 'active-none' : ''}">Pendente</button>
+          <button type="button" data-set-sim="doing" class="${status === 'doing' ? 'active-doing' : ''}">▶ Cursando</button>
+          <button type="button" data-set-sim="done" class="${status === 'done' ? 'active-done' : ''}">✓ Concluída</button>
+        </div>` : ''}
+
+        ${!rich ? `
+          <div class="dep-group">
+            <h4>Pré-requisitos diretos</h4>
+            <div style="font-size:0.76rem;color:#64748b">${c.prereqText || 'Nenhum'}</div>
+          </div>
+        ` : `<div class="dep-group">
+          <h4>Pré-requisitos (${preLevels.size})</h4>
+          ${preLevels.size === 0 ? '<div style="font-size:0.76rem;color:#64748b">Sem pré-requisitos diretos.</div>' : ''}
+          ${renderTierHtml(preGroups[1], '1º Grau (Diretos)', '#ea580c')}
+          ${renderTierHtml(preGroups[2], '2º Grau (Indiretos)', '#f97316')}
+          ${renderTierHtml(preGroups[3], '3º+ Grau (Base)', '#c2410c')}
+        </div>
+
+        <div class="dep-group">
+          <h4>Desbloqueia (${unlLevels.size})</h4>
+          ${unlLevels.size === 0 ? '<div style="font-size:0.76rem;color:#64748b">Disciplina terminal (não tranca outras).</div>' : ''}
+          ${renderTierHtml(unlGroups[1], '1º Grau (Imediatas)', '#7c3aed')}
+          ${renderTierHtml(unlGroups[2], '2º Grau', '#9333ea')}
+          ${renderTierHtml(unlGroups[3], '3º+ Grau', '#6b21a8')}
+        </div>
+        `}
+      `;
+
+      // Escolha da eletiva da vaga
+      const electiveSelect = container.querySelector('#electiveSelect');
+      if (electiveSelect) {
+        electiveSelect.addEventListener('change', () => {
+          if (electiveSelect.value) electiveChoices[c.code] = electiveSelect.value;
+          else delete electiveChoices[c.code];
+          saveElectiveChoices();
+          rebuildMaps();
+          buildMatrix();
+          updateVisualState();
+        });
+      }
+
+      if (c.isElective) bindElectivePlacement(container, c);
+
+      // Área do TCC
+      const tccSelect = container.querySelector('#tccThemeSelect');
+      if (tccSelect) {
+        tccSelect.addEventListener('change', () => {
+          tccTheme = tccSelect.value;
+          saveElectiveChoices();
+          updateVisualState();
+        });
+      }
+
+      // Eventos dos botões de status no painel
+      container.querySelectorAll('[data-set-sim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.setSim;
+          if (val === 'none') delete simState[c.code];
+          else simState[c.code] = val;
+          saveSimState();
+          updateVisualState();
+        });
+      });
+
+      // Eventos para navegar clicando nos chips
+      container.querySelectorAll('[data-jump]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const target = chip.dataset.jump;
+          if (currentView !== 'matrix') setView('matrix');
+          lockedCourse = target;
+          updateVisualState();
+          cardElements[target]?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        });
+      });
+    }
+
+    // ================= VISÃO DE ELETIVAS =================
+    const electiveView = document.getElementById('electiveView');
+    const tabMatrix = document.getElementById('tabMatrix');
+    const tabElectives = document.getElementById('tabElectives');
+    let currentView = 'matrix'; // 'matrix' | 'electives'
+
+    function summaryHtml(summary) {
+      return summary
+        ? `<p class="detail-summary">${summary}</p>`
+        : '<p class="detail-summary summary-empty">Frase ainda não preenchida na planilha.</p>';
+    }
+
+    function slotLabel(slot) {
+      return `${slot.period}º · ${slot.baseName}`;
+    }
+
+    function slotOfElective(code) {
+      return Object.keys(electiveChoices).find(s => electiveChoices[s] === code) || null;
+    }
+
+    function placeElective(code, slotCode) {
+      const current = slotOfElective(code);
+      if (current) delete electiveChoices[current];
+      if (slotCode && current !== slotCode) electiveChoices[slotCode] = code;
+      saveElectiveChoices();
+      rebuildMaps();
+      buildMatrix();
+      renderElectiveView();
+      updateVisualState();
+    }
+
+    function renderElectivePlacement(e) {
+      const current = slotOfElective(e.code);
+      const slots = CURRICULUM.filter(c => c.slot).map(s => {
+        const busy = electiveChoices[s.code] && current !== s.code;
+        return `<button type="button" data-place-slot="${s.code}" class="${current === s.code ? 'active' : ''}"
+          title="${busy ? 'Ocupada por ' + electiveChoices[s.code] : ''}">${slotLabel(s)}${busy ? ' (' + electiveChoices[s.code] + ')' : ''}</button>`;
+      }).join('');
+      return `
+        <div class="dep-group">
+          <h4>Colocar na matriz</h4>
+          <div class="catalog-slots">${slots}
+            ${current ? '<button type="button" data-place-slot="">Remover da matriz</button>' : ''}</div>
+        </div>`;
+    }
+
+    function bindElectivePlacement(container, e) {
+      container.querySelectorAll('[data-place-slot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.placeSlot;
+          if (target && electiveChoices[target] && electiveChoices[target] !== e.code &&
+              !confirm(`A vaga já tem ${electiveChoices[target]}. Substituir?`)) return;
+          placeElective(e.code, target || null);
+        });
+      });
+    }
+
+    function renderElectiveView() {
+      const keepScroll = electiveView.scrollTop;
+      const track = getTrackStatus();
+      electiveView.innerHTML = ELECTIVE_THEMES.map(theme => {
+        const chosen = track.counts[theme.id] || 0;
+        const cards = ELECTIVES.filter(e => e.theme === theme.id).map(e => {
+          const slotCode = slotOfElective(e.code);
+          const badge = slotCode ? `<span class="slot-badge">${coursesMap[slotCode].period}º</span>` : '';
+          return `
+            <div class="course-wrap">
+              <div class="course-card catalog-card${slotCode ? ' in-slot' : ''}" data-elective="${e.code}" tabindex="0" role="button" aria-label="${e.code}: ${e.name}">
+                ${badge}
+                <div class="card-code">${e.code}</div>
+                <div class="card-name">${e.shortName}</div>
+                <div class="card-footer">
+                  <div class="card-prereq" title="${e.prereqText}">${e.prereqText}</div>
+                  <div class="card-credits"><span>${e.theoryClasses ?? ''}</span><span>${e.practiceClasses ?? ''}</span></div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+        return `
+          <div class="catalog-section" data-theme="${theme.id}">
+            <div class="catalog-banner">Disciplinas eletivas — ${theme.label}
+              <small>${chosen}/${track.slots} vagas da matriz preenchidas com esta área${tccTheme === theme.id ? ' • TCC nesta área' : ''}</small>
+            </div>
+            <div class="catalog-grid">${cards}</div>
+          </div>`;
+      }).join('');
+      electiveView.scrollTop = keepScroll;
+
+      electiveView.querySelectorAll('[data-elective]').forEach(card => {
+        const select = () => {
+          lockedCourse = lockedCourse === card.dataset.elective ? null : card.dataset.elective;
+          showSimDetails = Boolean(lockedCourse);
+          if (lockedCourse && isMobileLayout()) collapseMobileHeader();
+          updateVisualState();
+        };
+        card.addEventListener('click', select);
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); }
+        });
+      });
+    }
+
+    function setView(view) {
+      currentView = view;
+      lockedCourse = null;
+      hoveredCourse = null;
+      showSimDetails = false;
+      document.getElementById('matrixViewport').hidden = view !== 'matrix';
+      electiveView.hidden = view !== 'electives';
+      document.getElementById('mobileZoomBar').hidden = view !== 'matrix';
+      tabMatrix.classList.toggle('active', view === 'matrix');
+      tabElectives.classList.toggle('active', view === 'electives');
+      tabMatrix.setAttribute('aria-selected', String(view === 'matrix'));
+      tabElectives.setAttribute('aria-selected', String(view === 'electives'));
+      if (view === 'electives') renderElectiveView();
+      updateVisualState();
+    }
+
+    tabMatrix.addEventListener('click', () => setView('matrix'));
+    tabElectives.addEventListener('click', () => setView('electives'));
+
+    // ================= CONTROLES DE INTERFACE E ZOOM =================
+    document.getElementById('btnModeExplore').addEventListener('click', (e) => {
+      mode = 'explore';
+      lockedCourse = null;
+      hoveredCourse = null;
+      showSimDetails = false;
+      document.body.classList.remove('sim-mode');
+      e.target.classList.add('active');
+      document.getElementById('btnModeSim').classList.remove('active');
+      updateVisualState();
+    });
+
+    document.getElementById('btnModeSim').addEventListener('click', (e) => {
+      mode = 'sim';
+      lockedCourse = null;
+      hoveredCourse = null;
+      showSimDetails = false;
+      document.body.classList.add('sim-mode');
+      e.target.classList.add('active');
+      document.getElementById('btnModeExplore').classList.remove('active');
+      updateVisualState();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      updateVisualState();
+    });
+
+    document.getElementById('btnResetSim').addEventListener('click', () => {
+      simState = {};
+      saveSimState();
+      updateVisualState();
+    });
+
+    document.getElementById('completeThroughPeriod').addEventListener('change', (e) => {
+      const period = Number(e.target.value);
+      if (!period) return;
+      CURRICULUM.forEach(course => {
+        if (course.period && course.period <= period) simState[course.code] = 'done';
+      });
+      e.target.value = '';
+      saveSimState();
+      updateVisualState();
+    });
+
+    document.querySelectorAll('#depthSelector button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#depthSelector button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        maxDepth = parseInt(btn.dataset.depth, 10);
+        updateVisualState();
+      });
+    });
+
+    // Cabeçalho retrátil mobile
+    const appHeader = document.getElementById('appHeader');
+    const btnToggleHeader = document.getElementById('btnToggleHeader');
+    btnToggleHeader.addEventListener('click', () => {
+      const expanded = appHeader.classList.toggle('expanded');
+      btnToggleHeader.textContent = expanded ? 'Fechar Filtros ▴' : 'Filtros & Modos ▾';
+    });
+
+    document.getElementById('btnCloseSheet').addEventListener('click', () => {
+      if (currentView === 'electives') {
+        lockedCourse = null;
+        showSimDetails = false;
+      } else if (mode === 'sim' || isMobileLayout()) {
+        showSimDetails = false;
+      } else {
+        lockedCourse = null;
+        hoveredCourse = null;
+      }
+      updateVisualState();
+    });
+
+    document.getElementById('btnMobileInfo').addEventListener('click', () => {
+      showSimDetails = true;
+      updateVisualState();
+    });
+
+    // Zoom Mobile (Botões + Pinça)
+    const zoomWrapper = document.getElementById('zoomWrapper');
+    const matrixViewport = document.getElementById('matrixViewport');
+    const zoomReadout = document.getElementById('zoomReadout');
+    matrixViewport.addEventListener('scroll', positionSimQuickActions);
+    window.addEventListener('scroll', positionSimQuickActions);
+    zoomWrapper.addEventListener('transitionend', positionSimQuickActions);
+
+    function setZoom(newScale) {
+      zoomScale = Math.min(1.6, Math.max(0.32, newScale));
+      zoomWrapper.style.transform = `scale(${zoomScale})`;
+      zoomWrapper.style.width = `${1140 * zoomScale}px`;
+      zoomWrapper.style.height = `${matrixCanvas.offsetHeight * zoomScale}px`;
+      zoomReadout.textContent = `${Math.round(zoomScale * 100)}%`;
+      updateVisualState();
+    }
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => setZoom(zoomScale + 0.14));
+    document.getElementById('btnZoomOut').addEventListener('click', () => setZoom(zoomScale - 0.14));
+    document.getElementById('btnZoomReset').addEventListener('click', () => setZoom(1));
+    document.getElementById('btnZoomFit').addEventListener('click', () => {
+      const fitScale = (matrixViewport.clientWidth - 8) / 1140;
+      setZoom(fitScale);
+    });
+
+    // Gesto de Pinça (Pinch-to-Zoom) no Viewport
+    let initialPinchDist = null;
+    let initialPinchScale = 1;
+    matrixViewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        initialPinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        initialPinchScale = zoomScale;
+      }
+    }, { passive: true });
+
+    matrixViewport.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && initialPinchDist) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        setZoom(initialPinchScale * (dist / initialPinchDist));
+      }
+    }, { passive: true });
+
+    matrixViewport.addEventListener('touchend', () => {
+      initialPinchDist = null;
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900 && zoomScale !== 1) {
+        zoomScale = 1;
+        zoomWrapper.style.transform = 'none';
+        zoomWrapper.style.width = '';
+        zoomWrapper.style.height = '';
+      }
+      updateVisualState();
+    });
+
+    // Inicialização
+    buildMatrix();
+    updateVisualState();
+  </script>
+</body>
+</html>
