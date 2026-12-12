@@ -5,6 +5,8 @@
 <p align="center">
   <a href="https://deeltufop.github.io/matriz_curricular_ee/"><b>🚀 Abrir a matriz interativa</b></a>
   &nbsp;·&nbsp;
+  <a href="https://docs.google.com/spreadsheets/d/1nR3TSLrDQlF4n5ghVmKSDi4-I5kvVyA_B6V9reliRBE/edit?usp=sharing">📊 Ver a planilha de dados</a>
+  &nbsp;·&nbsp;
   <a href="https://github.com/deeltufop/matriz_curricular_ee/issues">🐞 Reportar um erro</a>
 </p>
 
@@ -69,6 +71,9 @@ Fica tudo salvo no seu navegador, então você pode voltar depois e continuar de
 As informações vêm direto da planilha oficial mantida pelo **Departamento de Engenharia Elétrica (DEELT)**.
 Quando a coordenação muda alguma disciplina, a página já mostra a novidade em poucos minutos, sem precisar de ninguém mexer no site. ✨
 
+📊 **Quer ver os dados crus?** A planilha é aberta para leitura: [abrir a planilha da matriz](https://docs.google.com/spreadsheets/d/1nR3TSLrDQlF4n5ghVmKSDi4-I5kvVyA_B6V9reliRBE/edit?usp=sharing).
+Só a coordenação pode editar, mas qualquer pessoa pode consultar.
+
 > **Atenção:** esta é uma ferramenta de apoio ao planejamento. Em caso de dúvida, a palavra final é sempre do **colegiado do curso** e da **matriz oficial da PROGRAD**.
 
 ---
@@ -84,7 +89,7 @@ Pré-requisito errado, nome trocado, link quebrado? Ajude a melhorar!
 <br>
 
 - A página é um único `index.html` publicado no **GitHub Pages**.
-- Os dados são lidos da planilha do **Google Sheets**, pelo arquivo `data/sheets_loader.js`.
+- Os dados são lidos da [planilha do **Google Sheets**](https://docs.google.com/spreadsheets/d/1nR3TSLrDQlF4n5ghVmKSDi4-I5kvVyA_B6V9reliRBE/edit?usp=sharing) (aba `raw`) pelo arquivo `data/sheets_loader.js`.
 - Se o Google não responder, a página usa a cópia de reserva `data/curriculo.js`.
 - O formato da planilha e os cuidados ao editá-la estão em [CONTRIBUTING.md](CONTRIBUTING.md).
 
