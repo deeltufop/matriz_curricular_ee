@@ -8,6 +8,9 @@
 (function () {
   const SHEET_ID = '1nR3TSLrDQlF4n5ghVmKSDi4-I5kvVyA_B6V9reliRBE';
   const SHEET_NAME = 'raw';
+  // Faixa lida: começa na linha do cabeçalho (Item, NATUREZA, CÓDIGO...).
+  // Se inserir linhas ACIMA do cabeçalho, ajuste aqui (ex.: 'A4:S').
+  const SHEET_RANGE = 'A3:S';
 
   const CODE_RE = /^[A-Z]{3}\d{3}$/;
   const HOURS_RE = /^(\d+)h$/i;
@@ -27,7 +30,8 @@
 
   function sheetUrl() {
     return 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
-      '/gviz/tq?tqx=out:csv&headers=0&sheet=' + encodeURIComponent(SHEET_NAME) +
+      '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(SHEET_NAME) +
+      '&range=' + encodeURIComponent(SHEET_RANGE) +
       '&_=' + Date.now();
   }
 
