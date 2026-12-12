@@ -2,7 +2,7 @@
 window.CURRICULUM_DATA = {
   "meta": {
     "source": "matrix.xlsx",
-    "generatedAt": "2026-12-12T13:58:16+00:00",
+    "generatedAt": "2026-12-12T14:26:40+00:00",
     "total": 96
   },
   "groups": {
