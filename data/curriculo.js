@@ -1,8 +1,8 @@
 // Gerado por tools/extract_curriculum.py. Não edite à mão.
 window.CURRICULUM_DATA = {
   "meta": {
-    "source": "matriz curricular-NOVO.xlsx",
-    "generatedAt": "2026-12-02T19:28:07+00:00",
+    "source": "matrix.xlsx",
+    "generatedAt": "2026-12-12T13:58:16+00:00",
     "total": 96
   },
   "groups": {
