@@ -1607,14 +1607,17 @@
   </footer>
 
   <script src="data/curriculo.js"></script>
+  <script src="data/sheets_loader.js"></script>
   <script>
     // ================= DADOS DA MATRIZ CURRICULAR =================
-    // Os dados vêm de data/curriculo.js, gerado pela planilha (data_generator/extract.py).
-    const CURRICULUM_SOURCE = window.CURRICULUM_DATA;
-    if (!CURRICULUM_SOURCE) {
-      document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Não foi possível carregar <code>data/curriculo.js</code>. Gere o arquivo com <code>python data_generator/extract.py</code>.</p>';
-      throw new Error('data/curriculo.js não carregado');
-    }
+    // Os dados vêm do Google Sheets (data/sheets_loader.js).
+    // Se o Google não responder, usa a cópia de reserva data/curriculo.js.
+    window.loadCurriculum().then(startApp).catch(err => {
+      document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Não foi possível carregar a matriz curricular. Tente recarregar a página.</p>';
+      console.error(err);
+    });
+
+    function startApp(CURRICULUM_SOURCE) {
 
     const GROUP_TO_CAT = { basico: 'basico', prof: 'prof', eletiva: 'eletiva', atividade: 'atividade' };
     const ACTIVITY_PERIOD = 0; // linha própria no fim da grade
@@ -2720,6 +2723,7 @@
     }
     buildMatrix();
     updateVisualState();
+    } // fim de startApp
   </script>
 </body>
 </html>
