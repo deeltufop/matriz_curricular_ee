@@ -83,6 +83,37 @@
       text-decoration: underline;
     }
 
+    .app-footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: auto;
+    }
+
+    .app-footer a {
+      color: #0c63e4;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .app-footer a:hover {
+      text-decoration: underline;
+    }
+
+    body {
+      transition: background-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .workspace {
+      flex: 1;
+    }
+
     body.sim-mode .matrix-viewport {
       background: #d6e4fa;
       border-color: #8aa7d8;
@@ -1565,6 +1596,16 @@
     <button type="button" id="btnZoomReset">100%</button>
   </div>
 
+  <footer class="app-footer" id="appFooter">
+    <div style="margin-bottom: 6px;">
+      © <span id="footerYear">2024</span> • Departamento de Engenharia Elétrica • UFOP
+    </div>
+    <div>
+      <a href="https://github.com/deeltufop/matriz_curricular_ee" target="_blank">GitHub</a> • 
+      Última atualização: <span id="lastUpdate">—</span>
+    </div>
+  </footer>
+
   <script src="data/curriculo.js"></script>
   <script>
     // ================= DADOS DA MATRIZ CURRICULAR =================
@@ -2672,6 +2713,11 @@
     });
 
     // Inicialização
+    document.getElementById('footerYear').textContent = new Date().getFullYear();
+    if (CURRICULUM_SOURCE && CURRICULUM_SOURCE.meta && CURRICULUM_SOURCE.meta.generatedAt) {
+      const date = new Date(CURRICULUM_SOURCE.meta.generatedAt);
+      document.getElementById('lastUpdate').textContent = date.toLocaleDateString('pt-BR');
+    }
     buildMatrix();
     updateVisualState();
   </script>
