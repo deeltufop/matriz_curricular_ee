@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Matriz Curricular Interativa — Engenharia Elétrica</title>
+  <script>
+    // Tema claro/escuro: aplica antes de desenhar a página para não piscar.
+    (function () {
+      let theme = null;
+      try { theme = localStorage.getItem('ee_matrix_theme_v1'); } catch (e) {}
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <style>
     :root {
       --bg-app: #f1f5f9;
@@ -1411,9 +1422,372 @@
       }
     }
 
+
+    /* ================= TELA DE BOAS-VINDAS ================= */
+    .welcome {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      overflow-y: auto;
+      background: var(--bg-app);
+      color: var(--text-main);
+    }
+    .welcome[hidden] { display: none; }
+    body.welcome-open { overflow: hidden; }
+
+    .welcome-hero {
+      background: linear-gradient(135deg, #0b1626, #13263f);
+      color: #fff;
+      padding: 56px 20px 64px;
+      position: relative;
+    }
+    .welcome-hero::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #ffd60a 0 25%, #00b050 25% 50%, #f8cbad 50% 75%, #9dc3e6 75% 100%);
+    }
+    .welcome-wrap { max-width: 1080px; margin: 0 auto; }
+    .welcome-badge {
+      display: inline-block;
+      background: #ffd60a;
+      color: #0b1626;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .welcome-hero h2 {
+      font-size: clamp(32px, 6vw, 56px);
+      line-height: 1.08;
+      font-weight: 800;
+      margin: 18px 0 14px;
+    }
+    .welcome-hero h2 span { color: #ffd60a; }
+    .welcome-hero p {
+      font-size: clamp(16px, 2.2vw, 19px);
+      color: #c9d4e3;
+      max-width: 640px;
+      line-height: 1.55;
+    }
+    .welcome-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .welcome-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .welcome-btn:hover { transform: translateY(-1px); }
+    .welcome-btn:focus-visible { outline: 3px solid #ffd60a; outline-offset: 3px; }
+    .welcome-btn.primary { background: #ffd60a; color: #0b1626; box-shadow: 0 6px 20px rgba(255, 214, 10, .25); }
+    .welcome-btn.ghost { background: rgba(255, 255, 255, .08); color: #fff; border: 1px solid rgba(255, 255, 255, .25); }
+
+    .welcome-body { padding: 48px 20px 64px; }
+    .welcome-body h3 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .welcome-sub { color: var(--text-muted); margin-bottom: 28px; font-size: 16px; }
+
+    .welcome-step {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 28px;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .welcome-step.reverse { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .welcome-step.reverse .welcome-step-text { order: 2; }
+    .welcome-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0b1626;
+      color: #ffd60a;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .welcome-step h4 { font-size: 21px; font-weight: 800; margin-bottom: 10px; }
+    .welcome-step p { color: var(--text-muted); line-height: 1.55; margin-bottom: 12px; }
+    .welcome-step ul { list-style: none; display: grid; gap: 8px; }
+    .welcome-step li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+    .welcome-dot {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      margin-top: 4px;
+      border: 1px solid rgba(0, 0, 0, .15);
+    }
+    .welcome-step img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
+      display: block;
+    }
+
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 8px 0 36px;
+    }
+    .welcome-tip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .welcome-tip strong { display: block; font-size: 16px; margin-bottom: 6px; }
+    .welcome-tip span { color: var(--text-muted); line-height: 1.5; font-size: 15px; }
+
+    .welcome-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 36px; }
+    .welcome-legend span { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+
+    .welcome-final {
+      text-align: center;
+      background: #0b1626;
+      color: #fff;
+      border-radius: 16px;
+      padding: 32px 20px;
+    }
+    .welcome-final p { color: #c9d4e3; margin: 6px 0 18px; }
+    .welcome-note { text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 18px; }
+
+    .btn-help {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .btn-help:hover { color: var(--text-main); border-color: var(--text-muted); }
+
+    @media (max-width: 900px) {
+      .welcome-hero { padding: 36px 16px 44px; }
+      .welcome-body { padding: 32px 16px 48px; }
+      .welcome-step,
+      .welcome-step.reverse { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 18px; }
+      .welcome-step.reverse .welcome-step-text { order: 0; }
+      .welcome-grid { grid-template-columns: minmax(0, 1fr); }
+      .welcome-btn { flex: 1 1 100%; }
+    }
+
+    /* ================= TEMA ESCURO =================
+       Só sobrescreve cores. Ativado por <html data-theme="dark">. */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-app: #0b1220;
+      --bg-surface: #121b2d;
+      --text-main: #e5edf7;
+      --text-muted: #a3b3c9;
+      --border-subtle: #2c3b55;
+      --card-border: #3b4d6b;
+      --dk-surface-2: #1a2540;
+      --dk-surface-3: #22304d;
+      --dk-line: #3b4d6b;
+      --status-done: #94a3b8;
+    }
+    html[data-theme="dark"] .app-header { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+    html[data-theme="dark"] .header-content { border-top-color: var(--border-subtle); }
+    html[data-theme="dark"] .issue-banner { background: #2a2210; border-bottom-color: #8a6d12; color: #f3dc94; }
+    html[data-theme="dark"] .issue-banner a,
+    html[data-theme="dark"] .app-footer a,
+    html[data-theme="dark"] .detail-ementa { color: #7cb3ff; }
+    html[data-theme="dark"] .segmented { background: var(--dk-surface-2); }
+    html[data-theme="dark"] .segmented button { color: var(--text-muted); }
+    html[data-theme="dark"] .segmented button.active { background: var(--dk-surface-3); color: var(--text-main); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+    html[data-theme="dark"] .search-box,
+    html[data-theme="dark"] .elective-picker select,
+    html[data-theme="dark"] select { background: var(--dk-surface-2); color: var(--text-main); border-color: var(--border-subtle); }
+    html[data-theme="dark"] .search-box::placeholder { color: #7d8da6; }
+    html[data-theme="dark"] .swatch { border-color: #64748b; }
+    html[data-theme="dark"] .sim-report { background: var(--dk-surface-2); }
+    html[data-theme="dark"] .sim-stat strong { color: var(--text-main); }
+    html[data-theme="dark"] .sim-progress { background: var(--dk-surface-3); }
+    html[data-theme="dark"] .btn-reset { background: #2a1416; border-color: #7f1d1d; color: #fca5a5; }
+    html[data-theme="dark"] .btn-reset:hover { background: #3a1a1d; }
+
+    html[data-theme="dark"] .matrix-viewport { box-shadow: none; }
+    html[data-theme="dark"] body.sim-mode .matrix-viewport { background: #0f1d36; border-color: #2c4675; }
+    html[data-theme="dark"] .period-label { background: var(--dk-surface-2); border-color: var(--dk-line); color: var(--text-main); }
+
+    html[data-theme="dark"] .course-card { background: var(--bg-surface); border-color: var(--card-border); }
+    html[data-theme="dark"] .card-name { color: var(--text-main); border-bottom-color: var(--dk-line); }
+    html[data-theme="dark"] .card-footer { background: var(--dk-surface-2); }
+    html[data-theme="dark"] .card-prereq { color: var(--text-muted); }
+    html[data-theme="dark"] .card-credits { border-left-color: var(--dk-line); }
+    html[data-theme="dark"] .card-credits span { color: var(--text-main); }
+    html[data-theme="dark"] .card-credits span:first-child { border-right-color: var(--dk-line); }
+    html[data-theme="dark"] .course-card:hover { box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5); }
+    html[data-theme="dark"] .matrix-canvas.has-focus .course-card.is-selected { outline-color: #e5edf7; box-shadow: 0 0 0 5px rgba(229, 237, 247, 0.2); }
+    html[data-theme="dark"] .course-card.search-hit { outline-color: #60a5fa; }
+
+    html[data-theme="dark"] .course-card.sim-done { background: var(--bg-surface); }
+    html[data-theme="dark"] .course-card.sim-doing { background: #33290c; }
+    html[data-theme="dark"] .course-card.sim-doing .card-footer { background: #3d3110; }
+    html[data-theme="dark"] .course-card.sim-available,
+    html[data-theme="dark"] .course-card.sim-available .card-footer { background: #0f2e22; }
+    html[data-theme="dark"] body.sim-mode .course-card.is-selected { outline-color: #e5edf7; }
+    html[data-theme="dark"] .sim-tag.done { background: var(--dk-surface-2); color: var(--text-main); border-color: #64748b; }
+    html[data-theme="dark"] .leg-item .swatch[style*="#fff6bf"] { background: #33290c !important; }
+    html[data-theme="dark"] .leg-item .swatch[style*="#e4f8e9"] { background: #0f2e22 !important; }
+    html[data-theme="dark"] .leg-item .swatch[style*="background:#fff;"] { background: var(--bg-surface) !important; }
+
+    html[data-theme="dark"] .side-panel { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55); }
+    html[data-theme="dark"] .mobile-sheet-close,
+    html[data-theme="dark"] .detail-header { border-bottom-color: var(--border-subtle); }
+    html[data-theme="dark"] .mobile-sheet-close button { background: var(--dk-surface-2); color: var(--text-main); }
+    html[data-theme="dark"] .detail-code { border-color: var(--dk-line); }
+    html[data-theme="dark"] .dep-tier { background: var(--dk-surface-2); border-color: var(--border-subtle); }
+    html[data-theme="dark"] .course-chip { background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-main); }
+    html[data-theme="dark"] .course-chip:hover { background: var(--dk-surface-3); border-color: var(--text-muted); }
+
+    html[data-theme="dark"] .view-tabs button { background: var(--dk-surface-2); border-color: var(--border-subtle); color: var(--text-muted); }
+    html[data-theme="dark"] .view-tabs button.active { background: #e5edf7; border-color: #e5edf7; color: #0b1220; }
+    html[data-theme="dark"] .catalog-banner { color: #0b1220; }
+    html[data-theme="dark"] .catalog-banner small { color: #1e293b; }
+    html[data-theme="dark"] .catalog-card.is-selected { outline-color: #e5edf7; }
+    html[data-theme="dark"] .catalog-slots button { background: var(--dk-surface-2); border-color: var(--border-subtle); color: var(--text-main); }
+    html[data-theme="dark"] .catalog-slots button.active { background: #16a34a; border-color: #16a34a; color: #fff; }
+    html[data-theme="dark"] .elective-picker { color: var(--text-muted); }
+
+    html[data-theme="dark"] .sim-actions button,
+    html[data-theme="dark"] .sim-quick-actions button { background: var(--dk-surface-2); color: var(--text-main); border-color: var(--border-subtle); }
+    html[data-theme="dark"] .sim-actions button.active-none,
+    html[data-theme="dark"] .sim-quick-actions button.active-none { background: #64748b; border-color: #64748b; color: #fff; }
+    html[data-theme="dark"] .sim-card-actions { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55); }
+    html[data-theme="dark"] .sim-card-actions button[data-quick-sim] { color: var(--text-main); }
+    html[data-theme="dark"] .sim-card-actions button[data-quick-sim] span { background: rgba(18, 27, 45, 0.94); }
+    html[data-theme="dark"] .sim-card-actions button[data-quick-sim="none"] span { color: #cbd5e1; }
+    html[data-theme="dark"] .sim-card-actions button[data-quick-sim="doing"] span { color: #fcd34d; }
+    html[data-theme="dark"] .sim-card-actions button[data-quick-sim="done"] span { color: #6ee7b7; }
+    html[data-theme="dark"] .sim-card-details { background: rgba(18, 27, 45, 0.95); border-color: var(--border-subtle); color: var(--text-muted); }
+
+    html[data-theme="dark"] .btn-toggle-header,
+    html[data-theme="dark"] .mobile-info-btn:not([hidden]) { background: #e5edf7; color: #0b1220; }
+
+    /* Textos que o script escreve com cor fixa */
+    html[data-theme="dark"] .side-panel [style*="color:#64748b"] { color: var(--text-muted) !important; }
+
+    /* Botão de tema */
+    .btn-theme {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .btn-theme:hover { color: var(--text-main); border-color: var(--text-muted); }
+    html[data-theme="dark"] .btn-help { border-color: var(--border-subtle); }
+
+    /* Boas-vindas no escuro */
+    html[data-theme="dark"] .welcome-step img { border-color: var(--border-subtle); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+    html[data-theme="dark"] .welcome-num { background: #ffd60a; color: #0b1626; }
+    html[data-theme="dark"] .welcome-final { background: #121b2d; border: 1px solid var(--border-subtle); }
   </style>
 </head>
 <body>
+
+  <!-- ================= TELA DE BOAS-VINDAS ================= -->
+  <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
+    <section class="welcome-hero">
+      <div class="welcome-wrap">
+        <span class="welcome-badge">DEELT · UFOP</span>
+        <h2 id="welcomeTitle">Matriz Curricular <span>Interativa</span></h2>
+        <p>Engenharia Elétrica · ICEA · Campus João Monlevade. Descubra o que precisa cursar antes de cada disciplina, o que ela libera depois e quanto falta para você se formar.</p>
+        <div class="welcome-actions">
+          <button type="button" class="welcome-btn primary" data-welcome-enter="explore">Entrar na matriz →</button>
+          <button type="button" class="welcome-btn ghost" data-welcome-enter="sim">🎓 Ir direto para o simulador</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="welcome-body">
+      <div class="welcome-wrap">
+        <h3>Como funciona</h3>
+        <p class="welcome-sub">Dois modos, em 30 segundos.</p>
+
+        <article class="welcome-step">
+          <div class="welcome-step-text">
+            <span class="welcome-num">1</span>
+            <h4>🔍 Exploração: clique e siga os fios</h4>
+            <p>Clique em qualquer disciplina. A matriz se acende mostrando como ela se liga ao resto do curso.</p>
+            <ul>
+              <li><i class="welcome-dot" style="background:var(--pre-1)"></i><span><b>Laranja:</b> o que você precisa ter cursado antes.</span></li>
+              <li><i class="welcome-dot" style="background:var(--unl-1)"></i><span><b>Roxo:</b> o que ela desbloqueia lá na frente.</span></li>
+              <li><i class="welcome-dot" style="background:var(--border-subtle)"></i><span>Ao lado aparecem o resumo, a carga horária e o link da ementa.</span></li>
+            </ul>
+          </div>
+          <img src="assets/explore.jpg" alt="Disciplina selecionada com os pré-requisitos em laranja e as disciplinas que ela libera em roxo" loading="lazy" width="1200" height="800">
+        </article>
+
+        <article class="welcome-step reverse">
+          <div class="welcome-step-text">
+            <span class="welcome-num">2</span>
+            <h4>🎓 Simulador: quanto falta?</h4>
+            <p>Mude para o <b>Simulador de Integralização</b> e marque cada disciplina como <b>Concluída</b> ou <b>Cursando</b>.</p>
+            <ul>
+              <li><i class="welcome-dot" style="background:#e4f8e9;border-color:var(--status-avail)"></i><span>O selo <b>LIB</b> mostra o que você já pode cursar.</span></li>
+              <li><i class="welcome-dot" style="background:#fff6bf;border-color:var(--status-doing)"></i><span>No topo, o total de disciplinas e de horas cumpridas.</span></li>
+              <li><i class="welcome-dot" style="background:var(--cat-eletiva)"></i><span>Escolha suas eletivas e a área de habilitação.</span></li>
+            </ul>
+          </div>
+          <img src="assets/sim.jpg" alt="Simulador com os primeiros períodos concluídos e as próximas disciplinas liberadas" loading="lazy" width="1200" height="800">
+        </article>
+
+        <h3>Dicas rápidas</h3>
+        <p class="welcome-sub">Para não se perder.</p>
+        <div class="welcome-grid">
+          <div class="welcome-tip"><strong>🔎 Busca</strong><span>Digite um código ou parte do nome (ex.: ELT563 ou "circuitos") para achar a disciplina.</span></div>
+          <div class="welcome-tip"><strong>📱 No celular</strong><span>Use dois dedos para dar zoom e toque numa disciplina para ver os detalhes.</span></div>
+          <div class="welcome-tip"><strong>💾 Fica salvo</strong><span>O que você marcar no simulador fica guardado neste navegador para a próxima visita.</span></div>
+        </div>
+
+        <h3>As cores</h3>
+        <p class="welcome-sub">Cada cor é um grupo de disciplinas.</p>
+        <div class="welcome-legend">
+          <span><i class="welcome-dot" style="background:var(--cat-basico)"></i>Núcleo Básico</span>
+          <span><i class="welcome-dot" style="background:var(--cat-prof)"></i>Profissionalizante</span>
+          <span><i class="welcome-dot" style="background:var(--cat-eletiva)"></i>Eletivas</span>
+          <span><i class="welcome-dot" style="background:var(--cat-atividade)"></i>Atividades (estágio, TCC, extensão)</span>
+        </div>
+
+        <div class="welcome-final">
+          <h3>Pronto para começar?</h3>
+          <p>Você pode voltar a este guia quando quiser, pelo botão “❓ Como usar”.</p>
+          <button type="button" class="welcome-btn primary" data-welcome-enter="explore">Entrar na matriz →</button>
+        </div>
+        <p class="welcome-note">Ferramenta de apoio ao planejamento. A palavra final é sempre do colegiado do curso e da matriz oficial da PROGRAD.</p>
+      </div>
+    </section>
+  </div>
+
 
   <header class="app-header" id="appHeader">
     <!-- Barra Compacta Mobile -->
@@ -1422,14 +1796,14 @@
         <strong>Matriz Eng. Elétrica</strong>
         <span id="mobileSummary">Modo Exploração • 0h concluídas</span>
       </div>
-      <button class="btn-toggle-header" id="btnToggleHeader" type="button">Filtros &amp; Modos ▾</button>
+      <div style="display:flex;align-items:center;gap:6px"><button type="button" class="btn-help" data-open-welcome aria-label="Como usar">❓</button><button type="button" class="btn-theme" data-theme-toggle aria-label="Alternar tema claro/escuro">🌙</button><button class="btn-toggle-header" id="btnToggleHeader" type="button">Filtros &amp; Modos ▾</button></div>
     </div>
 
     <!-- Conteúdo Completo Desktop / Expansível Mobile -->
     <div class="header-content">
       <div class="header-top">
         <div class="title-group">
-          <h1>Matriz Curricular Interativa — Engenharia Elétrica</h1>
+          <h1>Matriz Curricular Interativa — Engenharia Elétrica <button type="button" class="btn-help" data-open-welcome>❓ Como usar</button><button type="button" class="btn-theme" data-theme-toggle aria-label="Alternar tema claro/escuro">🌙 Escuro</button></h1>
           <p>Passe o mouse ou clique em qualquer disciplina para rastrear graus de dependência e simular sua integralização</p>
         </div>
 
@@ -1606,6 +1980,68 @@
     </div>
   </footer>
 
+  <script>
+    // ================= TEMA CLARO / ESCURO =================
+    (function () {
+      const KEY = 'ee_matrix_theme_v1';
+      const root = document.documentElement;
+      const buttons = document.querySelectorAll('[data-theme-toggle]');
+      function paint() {
+        const dark = root.getAttribute('data-theme') === 'dark';
+        buttons.forEach(b => {
+          const compact = b.textContent.trim().length <= 2;
+          b.textContent = dark ? (compact ? '☀️' : '☀️ Claro') : (compact ? '🌙' : '🌙 Escuro');
+          b.setAttribute('aria-pressed', String(dark));
+        });
+      }
+      buttons.forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem(KEY, next); } catch (err) {}
+        paint();
+      }));
+      paint();
+    })();
+
+    // ================= TELA DE BOAS-VINDAS =================
+    // Abre sempre que a página carrega; o botão "Como usar" reabre.
+    (function () {
+      const welcome = document.getElementById('welcome');
+      let lastFocus = null;
+
+      function open() {
+        lastFocus = document.activeElement;
+        welcome.hidden = false;
+        welcome.scrollTop = 0;
+        document.body.classList.add('welcome-open');
+        const first = welcome.querySelector('[data-welcome-enter]');
+        if (first) first.focus();
+      }
+
+      function close(mode) {
+        welcome.hidden = true;
+        document.body.classList.remove('welcome-open');
+        if (mode === 'sim') {
+          const btn = document.getElementById('btnModeSim');
+          if (btn) btn.click();
+        }
+        if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+      }
+
+      welcome.querySelectorAll('[data-welcome-enter]').forEach(btn => {
+        btn.addEventListener('click', () => close(btn.dataset.welcomeEnter));
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !welcome.hidden) close('explore');
+      });
+      document.querySelectorAll('[data-open-welcome]').forEach(btn => {
+        btn.addEventListener('click', e => { e.stopPropagation(); open(); });
+      });
+
+      open();
+    })();
+  </script>
   <script src="data/curriculo.js"></script>
   <script src="data/sheets_loader.js"></script>
   <script>
