@@ -1,144 +1,60 @@
 # Guia Técnico
 
-Documentação sobre a estrutura interna do projeto.
+## Como a página lê os dados
 
-## Formato da planilha
+`data/sheets_loader.js` baixa a aba `raw` da planilha do Google Sheets (como CSV) e monta a lista de disciplinas.
+As configurações ficam no topo do arquivo:
 
-A aba `matriz_ufop` contém uma tabela com as disciplinas. O cabeçalho (linha que contém `CÓDIGO`) define as colunas. A posição das colunas não importa; o script as localiza pelo nome.
+| Constante | O que é |
+| --- | --- |
+| `SHEET_ID` | ID da planilha (o trecho entre `/d/` e `/edit` no link) |
+| `SHEET_NAME` | Nome da aba (`raw`) |
+| `SHEET_RANGE` | Faixa lida, começando na linha do cabeçalho (`A3:S`) |
 
-### Colunas obrigatórias
+A planilha precisa estar compartilhada como **"Qualquer pessoa com o link: Leitor"**. Quem pode editar continua sendo só quem foi autorizado.
+
+Se a leitura falhar, a página usa `data/curriculo.js` e registra o motivo no console do navegador (F12).
+
+## Cuidados ao editar a planilha
+
+- Pode alterar valores e incluir ou remover linhas de disciplinas à vontade.
+- **Não** insira linhas acima do cabeçalho (ou ajuste `SHEET_RANGE`).
+- **Não** renomeie a aba `raw` nem os títulos das colunas.
+
+## Colunas da planilha
 
 | Coluna | Descrição |
 | --- | --- |
-| `TIPO` | `OBRIGATORIA` ou `ELETIVA` |
-| `CÓDIGO` | Código da disciplina (padrão: 3 letras + 3 dígitos, ex: `CEA038`) |
-| `LEGENDA` | `BASICO` ou `PROFISSIONALIZANTE` (não usada em eletivas/atividades) |
-| `PRÉ-REQUISITO` | Pré-requisitos e requisitos de horas (colunas até `CHS`) |
-| `CHS` | Carga horária total |
-| `AULAS` | Duas colunas: T (teóricas) e P (práticas) |
-| `NOME CURTO` | Abreviação mostrada nos cards |
-| `DISCIPLINAS` | Nome completo da disciplina |
+| `Item` | Numeração (não é usada pela página) |
+| `NATUREZA` | `OBRIGATORIA` ou `ELETIVA` |
+| `HABILITACAO` | `EE` (obrigatórias), `ATIVIDADE`, ou o tema da eletiva: `CONTROLE`, `SEP`, `TELECOM` |
+| `CÓDIGO` | 3 letras + 3 dígitos, ex.: `CEA038` |
+| `DISCIPLINA` | Nome completo |
+| `TIPO` | `BASICO` ou `PROFISSIONALIZANTE` |
+| `P1` a `P5` | Pré-requisitos, um por célula. Também aceita horas mínimas (`2300h`) e horas de extensão (`200h EX`) |
+| `CHS (horas)` | Carga horária total |
+| `CHA (h/a)` | Carga em horas-aula (não é usada pela página) |
+| `Teoria` / `Prática` | Aulas teóricas e práticas por semana |
+| `PER` | Período (1–10). Vazio para eletivas e atividades |
+| `NOME CURTO` | Abreviação mostrada nos cards (até ~16 caracteres) |
+| `FRASE` | Resumo curto da disciplina |
+| `LINK EMENTA` | URL da ementa (se terminar com `/`, o código é acrescentado) |
 
-Colunas opcionais:
-- `PER`: Período (1–10)
-- `FRASE`: Resumo ou descrição
-- `EMENTA`: URL da ementa (se terminar com `/`, o código é acrescentado)
-- `TEMA`: Para eletivas (obrigatório); para obrigatórias, indica atividade se for `ATIVIDADE`
+### Classificação e cores
 
-### Classificação por tipo
-
-| TIPO | TEMA | LEGENDA | Grupo | Cor |
+| NATUREZA | HABILITACAO | TIPO | Grupo | Cor |
 | --- | --- | --- | --- | --- |
-| `OBRIGATORIA` | vazio | `BASICO` | `basico` | Amarelo |
-| `OBRIGATORIA` | vazio | `PROFISSIONALIZANTE` | `prof` | Verde |
-| `OBRIGATORIA` | `ATIVIDADE` | — | `atividade` | Azul |
-| `ELETIVA` | `CONTROLE`, `SEP`, `TELECOM` ou outro | — | `eletiva` | Salmão |
+| `OBRIGATORIA` | `EE` | `BASICO` | Núcleo Básico | Amarelo |
+| `OBRIGATORIA` | `EE` | `PROFISSIONALIZANTE` | Profissionalizante | Verde |
+| `OBRIGATORIA` | `ATIVIDADE` | — | Atividades | Azul |
+| `ELETIVA` | `CONTROLE`, `SEP`, `TELECOM` ou outro | — | Eletivas | Salmão |
 
-Novos temas de eletivas são criados automaticamente e usam seu próprio nome em título como rótulo (configurável em `THEME_LABELS` no script).
+Um tema novo de eletiva aparece automaticamente, usando o próprio nome como rótulo (rótulos personalizados em `THEME_LABELS`, no `sheets_loader.js`).
 
-### Validação
+### Avisos
 
-O script relata **PROBLEMA** se:
-- Código inválido (não segue padrão `ABC123`)
-- Eletiva sem `TEMA`
-- Pré-requisito referencia disciplina inexistente
-- `TIPO` vazio ou inválido
-- Disciplina obrigatória sem período
-- Disciplina sem carga horária
-- Disciplina sem nome curto
+O console do navegador mostra avisos para códigos repetidos e pré-requisitos que não existem na planilha.
 
-Corrija a planilha e rode o script novamente.
+## Histórico
 
-## Estrutura do JSON
-
-O arquivo `data/curriculo.json` (e seu equivalente `data/curriculo.js`) contém:
-
-```json
-{
-  "meta": {
-    "source": "matriz curricular-NOVO.xlsx",
-    "generatedAt": "2026-12-02T19:28:07+00:00",
-    "total": 96
-  },
-  "groups": {
-    "basico": { "label": "Núcleo Básico", "color": "#ffff00" },
-    ...
-  },
-  "themes": [
-    { "id": "TELECOM", "label": "Telecomunicações" },
-    ...
-  ],
-  "courses": [
-    {
-      "code": "CEA038",
-      "name": "QUIMICA GERAL",
-      "shortName": "QUIM GERAL",
-      "group": "basico",
-      "legend": "BASICO",
-      "theme": "",
-      "period": 1,
-      "theoryClasses": 2,
-      "practiceClasses": 0,
-      "hours": 30,
-      "prereqs": ["CEA037"],
-      "prereqText": "CEA037",
-      "minHours": null,
-      "minExtensionHours": null,
-      "summary": "Conceitos básicos de química",
-      "syllabusUrl": "https://...",
-      "required": true,
-      "order": 1
-    },
-    ...
-  ]
-}
-```
-
-### Campos de cada disciplina
-
-| Campo | Tipo | Descrição |
-| --- | --- | --- |
-| `code` | string | Código da disciplina |
-| `name` | string | Nome completo |
-| `shortName` | string | Abreviação |
-| `group` | string | `basico`, `prof`, `eletiva` ou `atividade` |
-| `legend` | string | `BASICO`, `PROFISSIONALIZANTE` ou vazio |
-| `theme` | string | Tema de eletiva (vazio para obrigatórias) |
-| `period` | number ou null | Período sugerido |
-| `theoryClasses` | number ou null | Horas de aula teórica |
-| `practiceClasses` | number ou null | Horas de aula prática |
-| `hours` | number ou null | Carga horária total |
-| `prereqs` | array | Códigos de pré-requisitos |
-| `prereqText` | string | Texto completo dos pré-requisitos |
-| `minHours` | number ou null | Horas de disciplinas cursadas necessárias |
-| `minExtensionHours` | number ou null | Horas de extensão necessárias |
-| `summary` | string | Descrição breve |
-| `syllabusUrl` | string | Link para a ementa |
-| `required` | boolean | `true` se obrigatória |
-| `order` | number | Ordem de leitura na planilha |
-
-## Como rodar o script
-
-```bash
-cd data_generator
-python extract.py
-```
-
-Para usar uma planilha diferente:
-
-```bash
-python extract.py /caminho/da/planilha.xlsx
-```
-
-O script verifica:
-- Feche a planilha no Excel antes de rodar.
-- Requer Python 3.10+.
-
-Resuma na saída (quantas disciplinas por grupo), avisos (linhas repetidas) e problemas (erros de validação). Se houver erro, termina com código 1.
-
-## Fluxo de atualização
-
-1. Edite `data_generator/matrix.xlsx`
-2. Rode `python data_generator/extract.py` (do diretório raiz)
-3. Verifique `data/curriculo.json` e `data/curriculo.js` foram gerados
-4. Commit e push (GitHub Pages será atualizado automaticamente)
+A versão anterior, que gerava os dados a partir de um Excel com `data_generator/extract.py`, está guardada na tag `antes-da-limpeza`.

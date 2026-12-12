@@ -19,3 +19,7 @@ build/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Ambiente local do Python (versão antiga do gerador)
+venv/
+env/

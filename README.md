@@ -1,6 +1,6 @@
 # Matriz Curricular Interativa — Engenharia Elétrica
 
-Visualizador interativo da matriz curricular do curso de Engenharia Elétrica. 
+Visualizador interativo da matriz curricular do curso de Engenharia Elétrica (UFOP).
 
 **Acesse a página:** 🔗 [https://deeltufop.github.io/matriz_curricular_ee/](https://deeltufop.github.io/matriz_curricular_ee/)
 
@@ -8,50 +8,28 @@ Visualizador interativo da matriz curricular do curso de Engenharia Elétrica.
 
 A aplicação oferece dois modos:
 
-- **Exploração**: Visualize os pré-requisitos e as disciplinas desbloqueadas por cada curso.
-- **Simulador**: Teste sua integralização selecionando as disciplinas que já cursou.
+- **Exploração**: visualize os pré-requisitos e as disciplinas desbloqueadas por cada disciplina.
+- **Simulador**: teste sua integralização selecionando as disciplinas que já cursou.
 
-Os dados vêm de uma planilha que é convertida para JSON por um script Python.
+## De onde vêm os dados
+
+Os dados são lidos **direto de uma planilha do Google Sheets** toda vez que a página abre.
+Para alterar uma disciplina, basta editar a planilha: o site passa a mostrar a mudança em alguns minutos, sem commit nem deploy.
+
+Se o Google não responder, a página usa a cópia de reserva `data/curriculo.js`.
 
 ## Estrutura do projeto
 
 ```
 ├── index.html              ← página interativa
 ├── data/
-│   ├── curriculo.json      ← dados das disciplinas (gerado)
-│   └── curriculo.js        ← JSON carregado pela página (gerado)
-├── data_generator/         ← ferramentas para atualizar os dados
-│   ├── matrix.xlsx         ← planilha com as disciplinas
-│   ├── extract.py          ← script para converter em JSON
-│   └── requirements.txt
+│   ├── sheets_loader.js    ← lê a planilha do Google Sheets
+│   └── curriculo.js        ← cópia de reserva dos dados
 └── README.md
 ```
 
-## Atualizar os dados
-
-Para adicionar ou alterar disciplinas:
-
-1. Edite `data_generator/matrix.xlsx` (aba `matriz_ufop`)
-2. Execute (do diretório raiz):
-
-   ```bash
-   # Instalar dependências (primeira vez)
-   cd data_generator
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   cd ..
-
-   # Gerar JSON
-   python data_generator/extract.py
-   ```
-
-3. Commit e push dos arquivos `data/curriculo.json` e `data/curriculo.js`
+Detalhes sobre o formato da planilha estão em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Reportar erro
 
 Encontrou um problema? [Abra uma issue no GitHub](https://github.com/deeltufop/matriz_curricular_ee/issues).
-
-## Detalhes técnicos
-
-Veja [CONTRIBUTING.md](CONTRIBUTING.md) para informações sobre o formato da planilha e a estrutura do JSON.
