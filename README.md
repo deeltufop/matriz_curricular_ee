@@ -1,35 +1,98 @@
-# Matriz Curricular Interativa — Engenharia Elétrica
+<p align="center">
+  <img src="assets/banner.svg" alt="Matriz Curricular Interativa — Engenharia Elétrica, DEELT UFOP" width="100%">
+</p>
 
-Visualizador interativo da matriz curricular do curso de Engenharia Elétrica (UFOP).
+<p align="center">
+  <a href="https://deeltufop.github.io/matriz_curricular_ee/"><b>🚀 Abrir a matriz interativa</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/deeltufop/matriz_curricular_ee/issues">🐞 Reportar um erro</a>
+</p>
 
-**Acesse a página:** 🔗 [https://deeltufop.github.io/matriz_curricular_ee/](https://deeltufop.github.io/matriz_curricular_ee/)
+---
 
-## Como usar
+## 🎓 O que é isso?
 
-A aplicação oferece dois modos:
+Sabe aquela matriz curricular em PDF, cheia de códigos, que ninguém entende de primeira?
+Aqui ela virou um **mapa interativo** do curso de **Engenharia Elétrica da UFOP** (campus João Monlevade).
 
-- **Exploração**: visualize os pré-requisitos e as disciplinas desbloqueadas por cada disciplina.
-- **Simulador**: teste sua integralização selecionando as disciplinas que já cursou.
+Clique em uma disciplina e veja na hora **o que você precisa ter cursado antes** e **o que ela libera depois**.
+Ou use o simulador para marcar o que já cursou e descobrir **quanto falta para se formar**.
 
-## De onde vêm os dados
+Funciona no computador e no celular, sem instalar nada. 📱💻
 
-Os dados são lidos **direto de uma planilha do Google Sheets** toda vez que a página abre.
-Para alterar uma disciplina, basta editar a planilha: o site passa a mostrar a mudança em alguns minutos, sem commit nem deploy.
+---
 
-Se o Google não responder, a página usa a cópia de reserva `data/curriculo.js`.
+## 🔍 Modo Exploração — siga os fios
 
-## Estrutura do projeto
+Escolha uma disciplina e a matriz se acende:
 
-```
-├── index.html              ← página interativa
-├── data/
-│   ├── sheets_loader.js    ← lê a planilha do Google Sheets
-│   └── curriculo.js        ← cópia de reserva dos dados
-└── README.md
-```
+- 🟠 **Laranja:** os pré-requisitos, ou seja, o caminho que leva até ela.
+- 🟣 **Roxo:** as disciplinas que ela desbloqueia lá na frente.
+- 📄 Ao lado aparece o resumo da disciplina, a carga horária e o link da ementa.
 
-Detalhes sobre o formato da planilha estão em [CONTRIBUTING.md](CONTRIBUTING.md).
+<p align="center">
+  <img src="assets/explore.png" alt="Modo Exploração: a disciplina Modelagem e Análise de Sistemas Lineares selecionada, com os pré-requisitos em laranja e as disciplinas que ela desbloqueia em roxo" width="100%">
+</p>
 
-## Reportar erro
+---
 
-Encontrou um problema? [Abra uma issue no GitHub](https://github.com/deeltufop/matriz_curricular_ee/issues).
+## 🧮 Simulador — quanto falta?
+
+Marque cada disciplina como **Concluída** ✔️ ou **Cursando** ▶️.
+O simulador mostra:
+
+- quantas disciplinas e horas você já cumpriu;
+- quais disciplinas **já estão liberadas** para você (o selo **LIB**);
+- suas escolhas de eletivas por área: **Controle**, **Sistemas Elétricos de Potência** ou **Telecomunicações**.
+
+Fica tudo salvo no seu navegador, então você pode voltar depois e continuar de onde parou. 💾
+
+<p align="center">
+  <img src="assets/sim.png" alt="Simulador de Integralização com os três primeiros períodos concluídos, o quarto em andamento e as próximas disciplinas liberadas" width="100%">
+</p>
+
+---
+
+## 🎨 Entendendo as cores
+
+| Cor | Significado |
+| :---: | --- |
+| 🟨 | Núcleo Básico |
+| 🟩 | Profissionalizante |
+| 🟧 | Eletivas |
+| 🟦 | Atividades: estágio, TCC, extensão e atividades complementares |
+
+---
+
+## 🔄 Sempre atualizada
+
+As informações vêm direto da planilha oficial mantida pelo **Departamento de Engenharia Elétrica (DEELT)**.
+Quando a coordenação muda alguma disciplina, a página já mostra a novidade em poucos minutos, sem precisar de ninguém mexer no site. ✨
+
+> **Atenção:** esta é uma ferramenta de apoio ao planejamento. Em caso de dúvida, a palavra final é sempre do **colegiado do curso** e da **matriz oficial da PROGRAD**.
+
+---
+
+## 🙋 Achou algo estranho?
+
+Pré-requisito errado, nome trocado, link quebrado? Ajude a melhorar!
+👉 [Abra uma issue aqui](https://github.com/deeltufop/matriz_curricular_ee/issues) ou fale com a coordenação do curso.
+
+<details>
+<summary>🛠️ Para quem vai manter o projeto</summary>
+
+<br>
+
+- A página é um único `index.html` publicado no **GitHub Pages**.
+- Os dados são lidos da planilha do **Google Sheets**, pelo arquivo `data/sheets_loader.js`.
+- Se o Google não responder, a página usa a cópia de reserva `data/curriculo.js`.
+- O formato da planilha e os cuidados ao editá-la estão em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+</details>
+
+---
+
+<p align="center">
+  Feito com ⚡ pelo <b>Departamento de Engenharia Elétrica · DEELT/ICEA · UFOP</b><br>
+  <sub>João Monlevade · Minas Gerais</sub>
+</p>
